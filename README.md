@@ -8,7 +8,9 @@ A DeepSeek Harness plugin that reads your Genshin Impact account into one snapsh
 
 ## 截图
 
-概览：账号主卡、展柜角色评分一览、元素分布与进度。
+界面按 DeepSeek Harness 的宿主样式实现（主题色、面板、控件高度都跟随宿主），深浅主题各一套配色，窄面板下会自动切换成列表/详情布局。以下截图为深色主题。
+
+概览：账号主卡、展柜角色评分一览、元素分布与进度。数字块和元素色条都可以点击，直接跳到角色页并套用对应筛选。
 
 ![概览](docs/overview.jpg)
 
@@ -23,6 +25,10 @@ A DeepSeek Harness plugin that reads your Genshin Impact account into one snapsh
 五星记录与出货区间：欧非分档、「歪」标记、区间分布。
 
 ![五星记录](docs/gacha-records.jpg)
+
+武器图鉴：官方全量武器，未拥有的保持彩色图标用虚线边框区分，可按类型/星级/拥有状态筛选。
+
+![武器图鉴](docs/weapons.jpg)
 
 ---
 
