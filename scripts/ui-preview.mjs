@@ -273,8 +273,9 @@ function page(tabIndex) {
     const path = String(url).split('?')[0].split('/dsh-genshin-account')[1] || '/'
     const key = path === '/character' ? '/character' : path
     const body = fixtures[key]
-    if (body === undefined) return { ok: false, json: async () => ({ ok: false, error: 'no fixture ' + path }) }
-    return { ok: true, json: async () => body }
+    // A real Response so the panel can use text()/clone()/headers like in the app.
+    if (body === undefined) return new Response(JSON.stringify({ ok: false, error: 'no fixture ' + path }), { status: 404, headers: { 'content-type': 'application/json' } })
+    return new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } })
   }
 </script>
 <script>${bundle}</script>

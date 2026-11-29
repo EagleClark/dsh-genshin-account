@@ -85,11 +85,9 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
   var CSS = [
     // Plugin-scoped palette. Light values on :root, dark overrides on the shell's
     // dark marker, so every accent below works in both themes.
-    ":root{--dga-gold:#a8752a;--dga-gold-soft:#f6ecd8;--dga-blue:#2f6fbf;--dga-green:#2c8a55;--dga-red:#bd4b47;--dga-purple:#6a5cb5;--dga-orange:#c9741c;--dga-grey:#8a8f98;--dga-bar:#8aa4c8;--dga-track:rgba(15,17,21,.08);--dga-el-pyro:#c8551f;--dga-el-hydro:#1a7ab8;--dga-el-anemo:#2f9578;--dga-el-electro:#7d4fa3;--dga-el-cryo:#3f93b8;--dga-el-geo:#b07d10;--dga-el-dendro:#5c8a1e;--dga-el-none:#6b7280}",
-    "body[data-ds-dark-theme]{--dga-gold:#d8b566;--dga-gold-soft:#3a3020;--dga-blue:#6aa8f0;--dga-green:#5ec27f;--dga-red:#e08585;--dga-purple:#9a8ede;--dga-orange:#ee9a4e;--dga-grey:#9aa0aa;--dga-bar:#6f8cb8;--dga-track:rgba(255,255,255,.10);--dga-el-pyro:#ef7938;--dga-el-hydro:#4cc2f1;--dga-el-anemo:#74c2a8;--dga-el-electro:#af8ec1;--dga-el-cryo:#9fd6e3;--dga-el-geo:#fab72e;--dga-el-dendro:#a5c83b;--dga-el-none:#8b93a5}",
+    ".dga-root{--dga-gold:#a8752a;--dga-gold-soft:#f6ecd8;--dga-blue:#2f6fbf;--dga-green:#2c8a55;--dga-red:#bd4b47;--dga-purple:#6a5cb5;--dga-orange:#c9741c;--dga-grey:#8a8f98;--dga-bar:#8aa4c8;--dga-track:rgba(15,17,21,.08);--dga-el-pyro:#c8551f;--dga-el-hydro:#1a7ab8;--dga-el-anemo:#2f9578;--dga-el-electro:#7d4fa3;--dga-el-cryo:#3f93b8;--dga-el-geo:#b07d10;--dga-el-dendro:#5c8a1e;--dga-el-none:#6b7280}",
+    "body[data-ds-dark-theme] .dga-root{--dga-gold:#d8b566;--dga-gold-soft:#3a3020;--dga-blue:#6aa8f0;--dga-green:#5ec27f;--dga-red:#e08585;--dga-purple:#9a8ede;--dga-orange:#ee9a4e;--dga-grey:#9aa0aa;--dga-bar:#6f8cb8;--dga-track:rgba(255,255,255,.10);--dga-el-pyro:#ef7938;--dga-el-hydro:#4cc2f1;--dga-el-anemo:#74c2a8;--dga-el-electro:#af8ec1;--dga-el-cryo:#9fd6e3;--dga-el-geo:#fab72e;--dga-el-dendro:#a5c83b;--dga-el-none:#8b93a5}",
     ".dga-root{position:relative;height:100%;display:flex;flex-direction:column;min-height:0;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font-size:13px}",
-    ".dga-lock{position:absolute;inset:0;z-index:30;display:flex;align-items:flex-start;justify-content:center;padding-top:88px;background:color-mix(in srgb, var(--dsw-alias-bg-base) 60%, transparent);backdrop-filter:blur(2px);cursor:progress}",
-    ".dga-lockCard{display:flex;align-items:center;gap:12px;padding:13px 18px;border-radius:14px;background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l2);box-shadow:0 10px 30px rgba(0,0,0,.16)}",
     ".dga-spinner{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;flex:0 0 18px;color:var(--dga-gold);animation:dgaSpin .9s linear infinite}",
     ".dga-spinner svg{display:block;width:18px;height:18px}",
     "@keyframes dgaSpin{to{transform:rotate(360deg)}}",
@@ -98,8 +96,6 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     ".dga-tab{min-height:40px}",
     ".dga-chipBtn{min-height:26px}",
     ".dga-tab:focus-visible,.dga-btn:focus-visible,.dga-chipBtn:focus-visible,.dga-searcher:focus-visible,.dga-showcaseChip:focus-visible{outline:2px solid var(--dga-gold);outline-offset:2px}",
-    ".dga-lockTitle{font-size:13px;font-weight:600;line-height:1.3}",
-    ".dga-lockSub{font-size:11.5px;color:var(--dsw-alias-label-tertiary);margin-top:2px}",
     ".dga-head{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--dsw-alias-border-l2);flex:0 0 auto}",
     ".dga-title{font-size:15px;font-weight:600;margin:0}",
     ".dga-sub{color:var(--dsw-alias-label-tertiary);font-size:12px;line-height:1.5}",
@@ -137,7 +133,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     ".dga-modeSwitch{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l2)}",
     ".dga-modeBtn{appearance:none;font:inherit;font-size:12.5px;line-height:1.7;cursor:pointer;border:0;border-radius:999px;padding:3px 14px;background:transparent;color:var(--dsw-alias-label-secondary);display:inline-flex;align-items:baseline;gap:6px;transition:background .16s ease,color .16s ease}",
     ".dga-modeBtn:hover{color:var(--dsw-alias-label-primary)}",
-    ".dga-modeBtnOn{background:var(--dsw-alias-bg-layer-3);color:var(--dsw-alias-label-primary);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.18)}",
+    ".dga-modeBtnOn{background:var(--dsw-alias-bg-layer-3);color:var(--dsw-alias-label-primary);font-weight:600;box-shadow:none}",
     ".dga-modeNum{font-size:11.5px;font-variant-numeric:tabular-nums;opacity:.7;font-weight:400}",
     ".dga-searchRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0 2px}",
     ".dga-tag{display:inline-flex;align-items:center;gap:4px;padding:2px 4px 2px 10px;border-radius:999px;border:1px solid var(--dsw-alias-border-l2);font-size:12px;line-height:1.6;background:color-mix(in srgb, var(--dsw-alias-bg-layer-3) 60%, transparent)}",
@@ -260,7 +256,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     ".dga-setRow{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}",
     ".dga-status{margin-left:auto;font-size:11.5px;color:var(--dsw-alias-label-tertiary);padding:2px 9px;border-radius:999px;border:1px solid var(--dsw-alias-border-l2)}",
     ".dga-statusOn{color:var(--dga-gold);border-color:var(--dga-line-strong);background:color-mix(in srgb, var(--dga-gold) 12%, transparent)}",
-    ".dga-qrBox{margin-top:12px;padding:12px;background:#fff;width:280px;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.18)}",
+    ".dga-qrBox{margin-top:12px;padding:12px;background:#fff;width:280px;border-radius:12px;box-shadow:none}",
     ".dga-srcList{display:flex;flex-direction:column;gap:8px;margin-bottom:20px}",
     ".dga-src{display:flex;gap:12px;align-items:flex-start;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l2);border-radius:10px;padding:12px 14px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}",
     ".dga-src:hover{border-color:var(--dsw-alias-label-dimmed)}",
@@ -291,11 +287,11 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     ".dga-verifyFrame{width:100%;max-width:560px;height:520px;margin-top:12px;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-layer-2)}",
     ".dga-art{display:inline-flex;align-items:center;justify-content:center;object-fit:cover;border-radius:12px;border:2px solid transparent;background:var(--dsw-alias-bg-layer-2);flex:0 0 auto}",
     ".dga-art-ph{color:var(--dsw-alias-label-tertiary);font-weight:600;font-size:18px}",
-    ".dga-hero{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:18px 20px;margin:0 0 20px;border:1px solid var(--dsw-alias-border-l2);border-radius:16px;background:linear-gradient(135deg,var(--dsw-alias-bg-layer-2),var(--dsw-alias-bg-base))}",
+    ".dga-hero{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:18px 20px;margin:0 0 20px;border:1px solid var(--dsw-alias-border-l2);border-radius:16px;background:var(--dsw-alias-bg-layer-2)}",
     ".dga-heroMain{flex:1;min-width:190px}",
     ".dga-scrollV2{display:flex;flex-direction:column;gap:16px;min-width:0}",
     ".dga-scrollV2 > *{flex:0 0 auto;min-width:0}",
-    ".dga-heroV2{display:block;padding:0;overflow:hidden;margin:0;background:linear-gradient(150deg,var(--dsw-alias-bg-layer-2),var(--dsw-alias-bg-base) 62%)}",
+    ".dga-heroV2{display:block;padding:0;overflow:hidden;margin:0;background:var(--dsw-alias-bg-layer-2)}",
     ".dga-heroRibbon{display:flex;height:4px}",
     ".dga-ribbonSeg{display:block;min-width:6px}",
     ".dga-heroBody{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:18px 20px}",
@@ -342,7 +338,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     ".dga-showcaseArt{border-radius:999px!important}",
     ".dga-showcaseName{font-size:12px}",
     ".dga-showcaseGrade{font-size:11px;font-weight:600}",
-    ".dga-aboutHero{display:flex;flex-direction:column;gap:8px;padding:22px 22px 20px;border:1px solid var(--dsw-alias-border-l2);border-radius:16px;background:linear-gradient(150deg,color-mix(in srgb,var(--dga-gold) 12%,transparent),transparent 58%),var(--dsw-alias-bg-layer-1)}",
+    ".dga-aboutHero{display:flex;flex-direction:column;gap:8px;padding:22px 22px 20px;border:1px solid var(--dsw-alias-border-l2);border-radius:16px;background:var(--dsw-alias-bg-layer-1)}",
     ".dga-aboutTitle{display:flex;align-items:center;gap:10px}",
     ".dga-aboutName{margin:0;font-size:22px;font-weight:700;letter-spacing:-.01em}",
     ".dga-versionChip{font-size:11.5px;color:var(--dga-gold);border:1px solid color-mix(in srgb,var(--dga-gold) 42%,transparent);border-radius:999px;padding:1px 8px;line-height:18px;font-variant-numeric:tabular-nums}",
@@ -412,7 +408,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
 
     // artifact cards
     ".dga-artiGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:12px;margin-bottom:6px}",
-    ".dga-artiCard{position:relative;padding:12px 13px 11px;border-radius:14px;background:linear-gradient(158deg, var(--dsw-alias-bg-layer-2), var(--dsw-alias-bg-layer-1));border:1px solid var(--dsw-alias-border-l2);overflow:hidden}",
+    ".dga-artiCard{position:relative;padding:12px 13px 11px;border-radius:14px;background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l2);overflow:hidden}",
     ".dga-artiCard{transition:transform .14s ease,border-color .14s ease}",
     ".dga-artiCard:hover{transform:translateY(-1px);border-color:var(--dsw-alias-label-dimmed)}",
     ".dga-artiAccent{position:absolute;inset:0 auto 0 0;width:3px}",
@@ -465,7 +461,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     ".dga-monthChart{display:flex;align-items:flex-end;gap:8px;height:132px;padding:6px 0 0}",
     ".dga-monthCol{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;height:100%}",
     ".dga-monthVal{font-size:10.5px;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums}",
-    ".dga-monthBar{width:100%;max-width:38px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg, var(--dga-gold), color-mix(in srgb, var(--dga-gold) 55%, transparent));min-height:3px}",
+    ".dga-monthBar{width:100%;max-width:38px;border-radius:5px 5px 2px 2px;background:var(--dga-gold);min-height:0}",
     ".dga-monthLabel{font-size:10px;color:var(--dsw-alias-label-tertiary);white-space:nowrap}",
     ".dga-fiveRow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l2);margin-bottom:6px}",
     ".dga-fiveName{flex:1;min-width:0;font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
@@ -520,41 +516,103 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     ".dga-tier{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid}",
     ".dga-pityNow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l2);margin-bottom:6px}",
 
-    // ── Genshin-flavoured theme layer ─────────────────────────────────────
-    // Appended last so these win over the neutral rules above. The idea comes
-    // from the in-game character panel: deep ink-teal surfaces, a thin gold
-    // hairline, one warm accent, and a soft glow instead of hard borders.
-    ":root{--dga-surface:#fdfaf3;--dga-surface-2:#ffffff;--dga-line:rgba(139,108,48,.22);--dga-line-strong:rgba(139,108,48,.38);--dga-glow:rgba(181,139,60,.16);--dga-ink:#1b2430;--dga-ink-soft:#5c6570;--dga-panel:linear-gradient(180deg,#fbf7ee,#ffffff 46%)}",
-    "body[data-ds-dark-theme]{--dga-surface:#0f2429;--dga-surface-2:#132b31;--dga-line:rgba(217,180,90,.20);--dga-line-strong:rgba(217,180,90,.38);--dga-glow:rgba(217,180,90,.14);--dga-ink:#e9f1ef;--dga-ink-soft:#9db0ad;--dga-panel:linear-gradient(180deg,#0c2026,#091a1f 55%,#0a171b)}",
-    ".dga-root{background:var(--dga-panel);color:var(--dga-ink)}",
-    ".dga-head{border-bottom:1px solid var(--dga-line);background:transparent}",
-    ".dga-title{letter-spacing:.04em}",
-    ".dga-tabs{border-bottom:1px solid var(--dga-line)}",
-    ".dga-tab-on{color:var(--dga-ink);border-bottom-color:var(--dga-gold)}",
-    ".dga-btn{border-color:var(--dga-line);color:var(--dga-ink-soft)}",
-    ".dga-btn:hover:not(:disabled){color:var(--dga-ink);border-color:var(--dga-line-strong)}",
-    ".dga-btn-primary{background:linear-gradient(180deg,var(--dga-gold),color-mix(in srgb,var(--dga-gold) 78%, #000));color:#1a1206;border-color:transparent;font-weight:600}",
-    ".dga-btn-primary:hover:not(:disabled){color:#1a1206;filter:brightness(1.06)}",
-    ".dga-hero{position:relative;overflow:hidden;border:1px solid var(--dga-line);background:linear-gradient(135deg,var(--dga-surface-2),var(--dga-surface));box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}",
-    ".dga-hero::after{content:'';position:absolute;right:-60px;top:-90px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,var(--dga-glow),transparent 68%);pointer-events:none}",
-    ".dga-heroName{letter-spacing:.02em}",
-    ".dga-heroMeta{color:var(--dga-ink-soft)}",
-    ".dga-sec{display:flex;align-items:center;gap:8px;color:var(--dga-ink);letter-spacing:.03em}",
-    ".dga-sec::before{content:'';width:3px;height:12px;border-radius:2px;background:var(--dga-gold);flex:0 0 auto}",
-    ".dga-card,.dga-artiCard,.dga-wCard,.dga-progressCard,.dga-tile,.dga-build,.dga-guide,.dga-banner{border-color:var(--dga-line);background:linear-gradient(180deg,rgba(255,255,255,.035),transparent 60%),var(--dga-surface);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}",
-    ".dga-artiCard,.dga-wCard{box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 1px 2px rgba(0,0,0,.12)}",
-    ".dga-artiMain{background:color-mix(in srgb,var(--dga-gold) 8%,var(--dga-surface-2));border:1px solid var(--dga-line)}",
-    ".dga-row-on{background:linear-gradient(90deg,color-mix(in srgb,var(--dga-gold) 12%,transparent),transparent 70%);border-color:var(--dga-line-strong)}",
-    ".dga-row:hover{background:color-mix(in srgb,var(--dga-gold) 7%,transparent)}",
-    ".dga-serverTag{border-color:var(--dga-line);color:var(--dga-ink-soft)}",
-    ".dga-showcaseTag{border-color:var(--dga-line-strong);background:color-mix(in srgb,var(--dga-gold) 14%,transparent);color:var(--dga-gold)}",
-    ".dga-guideNum{border-color:var(--dga-line);color:var(--dga-ink)}",
-    ".dga-adv{border-color:var(--dga-line)}",
-    ".dga-skel{background:color-mix(in srgb,var(--dga-gold) 12%,var(--dga-surface-2))}",
-    ".dga-barTrack,.dga-meter,.dga-pityBar,.dga-ratioBar{background:color-mix(in srgb,var(--dga-gold) 10%,transparent)}",
-    ".dga-wPop{background:var(--dga-surface-2);border-color:var(--dga-line-strong)}",
-    ".dga-empty,.dga-hint,.dga-sub{color:var(--dga-ink-soft)}",
-    ".dga-cvL,.dga-artiSlot,.dga-progressK,.dga-progressS,.dga-tileLabel{color:var(--dga-ink-soft)}",
+    // Host theme, responsive sheet and interaction tokens. Game colours remain on data.
+    "/* Host-integrated sheet: frame + content + cards, with one 16px grid gutter. */",
+    ".dga-root{--dga-surface:var(--dsw-alias-bg-layer-1);--dga-surface-2:var(--dsw-alias-bg-layer-2);--dga-line:var(--dsw-alias-border-l2);--dga-line-strong:var(--dsw-alias-label-dimmed);--dga-ink:var(--dsw-alias-label-primary);--dga-ink-soft:var(--dsw-alias-label-secondary);--dga-fast:140ms;--dga-slow:220ms;--dga-ease:cubic-bezier(.2,.8,.2,1);container-type:inline-size;container-name:genshin;min-width:0;font-family:inherit;font-size:14px;line-height:1.5;background:var(--dsw-alias-bg-base);color:var(--dga-ink);isolation:isolate}",
+    ".dga-root *,.dga-root *::before,.dga-root *::after{box-sizing:border-box}",
+    ".dga-root button,.dga-root input,.dga-root select,.dga-root textarea{font-family:inherit}",
+    ".dga-root button{touch-action:manipulation}",
+    ".dga-root :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:3px}",
+    ".dga-root :is(button,[role=button]){transition:transform var(--dga-fast) var(--dga-ease),background-color var(--dga-fast) ease,border-color var(--dga-fast) ease,color var(--dga-fast) ease}",
+    ".dga-root button:active:not(:disabled){transform:translateY(1px)}",
+    ".dga-root button:disabled{opacity:1;cursor:not-allowed;color:var(--dsw-alias-label-secondary);background:var(--dsw-alias-bg-layer-2);border-color:var(--dga-line)}",
+    ".dga-head{gap:16px;padding:20px 24px 12px;border:0}",
+    ".dga-title{font-size:22px;font-weight:650;letter-spacing:-.02em;line-height:1.3;margin:0 0 4px}",
+    ".dga-sub,.dga-hint,.dga-empty{color:var(--dga-ink-soft);font-size:12px}",
+    ".dga-head .dga-sub{overflow-wrap:anywhere}",
+    ".dga-btn{min-height:36px;border-color:var(--dga-line);color:var(--dga-ink);background:var(--dga-surface);border-radius:8px}",
+    ".dga-btn:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover);border-color:var(--dga-line-strong)}",
+    ".dga-btn-primary{background:var(--dsw-alias-label-primary);color:var(--dsw-alias-bg-base);border-color:transparent;font-weight:600}",
+    ".dga-btn-primary:hover:not(:disabled){background:var(--dsw-alias-label-secondary);color:var(--dsw-alias-bg-base);border-color:transparent}",
+    ".dga-tabs{gap:4px;margin:0 24px;padding:0;border-color:var(--dga-line);overflow-x:auto;scrollbar-width:thin;flex-shrink:0}",
+    ".dga-tab{position:relative;flex:0 0 auto;min-height:44px;padding:10px 14px;border:0;color:var(--dsw-alias-label-secondary);font-size:14px;white-space:nowrap}",
+    ".dga-tab::after{content:'';position:absolute;inset:auto 12px 0;height:2px;background:var(--dsw-alias-label-primary);transform:scaleX(0);transition:transform var(--dga-slow) var(--dga-ease);transform-origin:center}",
+    ".dga-tab-on{font-weight:600;color:var(--dga-ink)}",
+    ".dga-tab-on::after{transform:scaleX(1)}",
+    ".dga-tab:hover{background:var(--dsw-alias-interactive-bg-hover);border-radius:8px 8px 0 0}",
+    ".dga-view{display:flex;flex-direction:column;flex:1;min-height:0;min-width:0;margin:16px 8px 8px;background:var(--dga-surface);border:1px solid var(--dga-line);border-radius:16px;overflow:hidden}",
+    ".dga-view>.dga-empty{padding:24px}",
+    ".dga-scroll,.dga-col-detail{padding:24px;scrollbar-gutter:stable;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--dsw-alias-label-dimmed) transparent}",
+    ".dga-scrollV2,.dga-overviewGrid,.dga-bento{gap:16px}",
+    ".dga-panel,.dga-hero,.dga-aboutHero{background:var(--dga-surface);border-color:var(--dga-line);border-radius:16px;box-shadow:none}",
+    ".dga-heroBody{padding:20px;gap:20px}",
+    ".dga-heroName{font-size:24px;letter-spacing:-.02em}",
+    ".dga-heroMeta,.dga-heroTags{font-size:12px;color:var(--dga-ink-soft)}",
+    ".dga-heroStats{gap:0;flex:1;justify-content:flex-end}",
+    ".dga-tile{appearance:none;font:inherit;color:inherit;min-width:84px;flex:1;padding:8px 16px;border:0;border-left:1px solid var(--dga-line);border-radius:0;background:transparent}",
+    ".dga-tile:first-child{border-left:0}",
+    ".dga-tileValue{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums}",
+    ".dga-tileLabel{font-size:12px;margin-top:6px;color:var(--dga-ink-soft)}",
+    ".dga-tileLink:hover{background:var(--dsw-alias-interactive-bg-hover)}",
+    ".dga-panelTitle,.dga-sec{font-size:15px;font-weight:600;letter-spacing:0}",
+    ".dga-panelHead{gap:12px;flex-wrap:wrap}",
+    ".dga-panelMeta{font-size:12px}",
+    ".dga-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:0;border:1px solid var(--dga-line);border-radius:16px;overflow:hidden}",
+    ".dga-cards>.dga-card{border:0;border-radius:0;padding:18px 20px;background:var(--dga-surface)}",
+    ".dga-cardV{font-size:26px;font-weight:600}",
+    ".dga-cardL{margin-top:8px;font-size:12px;color:var(--dga-ink-soft)}",
+    ".dga-card,.dga-artiCard,.dga-wCard,.dga-progressCard,.dga-build,.dga-guide,.dga-banner,.dga-talent,.dga-pieceCard{background:var(--dga-surface-2);border-color:var(--dga-line);box-shadow:none}",
+    ".dga-artiCard:hover{transform:none}",
+    ".dga-artiGrid,.dga-cardGrid{gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(232px,100%),1fr))}",
+    ".dga-artiMain{background:var(--dsw-alias-bg-layer-3)}",
+    ".dga-artiStatL,.dga-cvL,.dga-showcaseTag,.dga-tierChip,.dga-lostChip,.dga-monthLabel,.dga-monthVal,.dga-artiSubRolls{font-size:11px;letter-spacing:0}",
+    ".dga-monthBar{background:var(--dga-gold);min-height:0}",
+    ".dga-chartData{margin-top:12px;color:var(--dga-ink-soft);font-size:12px}.dga-chartData summary{cursor:pointer;padding:6px 0;min-height:32px}.dga-chartData[open] summary{margin-bottom:8px}.dga-chartData button.dga-barRow{appearance:none;font:inherit;border:0;border-radius:6px;width:100%;padding:8px;background:transparent;color:inherit;text-align:left;cursor:pointer}.dga-chartData button.dga-barRow:hover{background:var(--dsw-alias-interactive-bg-hover)}",
+    ".dga-modeRow{padding:16px 24px 10px}",
+    ".dga-modeSwitch{border-radius:8px;background:var(--dsw-alias-bg-layer-2)}",
+    ".dga-modeBtn{min-height:32px;border-radius:6px;padding:4px 16px}",
+    ".dga-modeBtnOn,.dga-segBtnOn{background:var(--dsw-alias-bg-layer-3);color:var(--dga-ink);box-shadow:none}",
+    ".dga-col-list{width:280px;padding:12px 16px;border-color:var(--dga-line);scrollbar-width:thin;overscroll-behavior:contain}",
+    ".dga-row{appearance:none;font:inherit;text-align:left;width:100%;min-height:56px;gap:10px;padding:8px;border-radius:8px;color:var(--dga-ink);background:transparent;margin-bottom:4px}",
+    ".dga-row-on{background:var(--dsw-alias-bg-layer-2);border-color:var(--dga-line-strong)}",
+    ".dga-row:hover{background:var(--dsw-alias-interactive-bg-hover)}",
+    ".dga-chipBtn,.dga-elPick,.dga-moreBtn{min-height:32px;font-size:12px;border-radius:6px}",
+    ".dga-elPick{appearance:none;font-family:inherit;background:transparent}",
+    ".dga-chipBtnOn,.dga-elPickOn{background:var(--dsw-alias-bg-layer-3);border-color:var(--dga-line-strong)}",
+    ".dga-searcher,.dga-input{min-height:40px;border-radius:8px;background:var(--dsw-alias-bg-base);border-color:var(--dga-line);font-size:14px}",
+    ".dga-searcher::placeholder,.dga-input::placeholder{color:var(--dsw-alias-label-secondary);opacity:1}",
+    ".dga-searcher:focus,.dga-input:focus{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}",
+    ".dga-label{font-size:14px;letter-spacing:0;margin:16px 0 8px}",
+    ".dga-wizard{width:100%;max-width:960px;margin-inline:auto}",
+    ".dga-setCard{padding:24px;margin-bottom:16px;border-radius:16px}",
+    ".dga-qrBox{max-width:100%;box-shadow:none}",
+    ".dga-qrBox img,.dga-qrBox svg{max-width:100%;height:auto}",
+    ".dga-charHead{gap:16px;padding-bottom:20px;margin-bottom:20px;flex-wrap:wrap}",
+    ".dga-charName{font-size:24px;line-height:1.3}",
+    ".dga-build{gap:16px;flex-wrap:wrap;padding:16px}",
+    ".dga-detailBack{display:none}",
+    ".dga-empty{padding:24px 16px;font-size:14px;overflow-wrap:anywhere}",
+    ".dga-emptyTitle{margin:0 0 4px;color:var(--dga-ink);font-weight:600}",
+    ".dga-empty .dga-btn{margin-top:12px}",
+    ".dga-banner{margin:12px 24px 0;border-radius:8px;padding:12px 16px;display:flex;gap:12px;align-items:flex-start;max-height:160px;overflow:auto;flex-shrink:0}",
+    ".dga-bannerText{flex:1;min-width:0;overflow-wrap:anywhere}",
+    ".dga-dismiss{appearance:none;font:inherit;border:0;border-radius:6px;background:transparent;color:inherit;cursor:pointer;min-width:32px;min-height:32px}",
+    ".dga-syncNotice{display:flex;align-items:center;gap:10px;margin:12px 24px 0;padding:8px 12px;background:var(--dsw-alias-bg-layer-2);border-radius:8px;color:var(--dga-ink-soft);font-size:12px;flex-shrink:0}",
+    ".dga-syncNotice .dga-spinner{color:var(--dsw-alias-label-secondary)}",
+    ".dga-table{font-size:13px}",
+    ".dga-table th,.dga-table td{padding:10px 8px}",
+    ".dga-table .dga-num{text-align:right}",
+    ".dga-fiveRow{gap:10px}",
+    ".dga-wPop{max-width:calc(100cqw - 48px);background:var(--dsw-alias-bg-layer-3);border-color:var(--dga-line);animation:dgaPopover var(--dga-slow) var(--dga-ease);overscroll-behavior:contain;cursor:default}",
+    ".dga-wCardRel{outline-offset:3px;cursor:pointer;border-radius:14px}",
+    ".dga-wCardRel:focus-visible .dga-wCard{border-color:var(--dsw-alias-brand-primary)}",
+    ".dga-wCardRel:has(.dga-wPop)::after{content:'';position:absolute;left:0;right:0;top:-7px;bottom:-7px;z-index:1;pointer-events:auto}",
+    ".dga-wCardRel .dga-wPop{z-index:60}",
+    "@keyframes dgaPopover{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}",
+    "@container genshin (max-width:900px){.dga-overviewGrid,.dga-bento{grid-template-columns:minmax(0,1fr)}.dga-heroStats{flex-basis:100%}.dga-col-list{width:240px}.dga-scroll,.dga-col-detail{padding:20px}}",
+    "@container genshin (max-width:640px){.dga-head{padding:16px;gap:12px}.dga-title{font-size:20px}.dga-tabs{margin:0 16px;gap:0}.dga-tab{padding:10px 12px}.dga-view{margin:12px 0 0;border:0;border-radius:0}.dga-scroll,.dga-col-detail{padding:16px}.dga-modeRow{padding:12px 16px}.dga-charSplit{display:block;overflow:hidden}.dga-charSplit>.dga-col-list{width:100%;height:100%;border:0;padding:8px 16px 16px}.dga-charSplit>.dga-col-detail{display:none;height:100%}.dga-charSplit.dga-detailOpen>.dga-col-list{display:none}.dga-charSplit.dga-detailOpen>.dga-col-detail{display:block}.dga-detailBack{display:inline-flex;margin-bottom:16px;align-items:center;gap:8px}.dga-panel,.dga-setCard,.dga-heroBody,.dga-aboutHero{padding:16px}.dga-heroBody{gap:16px}.dga-heroMain{min-width:140px}.dga-heroStats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:8px}.dga-tile{border:0;text-align:left;min-width:0;padding:12px;background:var(--dsw-alias-bg-layer-2);border-radius:8px}.dga-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.dga-cards>.dga-card:last-child:nth-child(odd){grid-column:1/-1}.dga-card{min-width:0}.dga-cardV,.dga-tileValue{font-size:24px}.dga-chipBtn,.dga-elPick,.dga-modeBtn,.dga-moreBtn,.dga-segBtn{min-height:40px}.dga-btn,.dga-tab,.dga-row,.dga-tagX,.dga-dismiss{min-height:44px}.dga-tagX{min-width:32px}.dga-banner,.dga-syncNotice{margin:10px 16px 0}.dga-charHead .dga-btn{width:100%}.dga-fiveRow{flex-wrap:wrap}.dga-fiveName{flex-basis:40%}.dga-fiveMeta{white-space:normal}.dga-fivePool{width:auto}.dga-collectGrid{grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr))}.dga-wPop{max-width:calc(100cqw - 32px)}.dga-table{display:block;max-width:100%;overflow-x:auto}.dga-msg{min-width:0}.dga-secRow{flex-wrap:wrap}.dga-progressV{font-size:16px}}",
+    "@media (hover:none){.dga-pill:hover,.dga-wCardRel:hover .dga-wCard{transform:none}}",
+    "@media (prefers-reduced-motion:reduce){.dga-root *,.dga-root *::before,.dga-root *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.dga-root button:active,.dga-root .dga-pill:hover,.dga-root .dga-wCardRel:hover .dga-wCard{transform:none}}",
   ].join("\n");
 
   var CSS_TAG = PKG + "/panel.css";
@@ -594,6 +652,10 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     } catch (error) {
       return String(ms);
     }
+  }
+
+  function prefersReducedMotion() {
+    return typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   }
 
   // ── small pieces ─────────────────────────────────────────────────────────
@@ -646,7 +708,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
         h("button", {
           className: "dga-btn dga-btn-primary",
           onClick: props.onStartQr,
-          disabled: props.busy || props.qrBusy,
+          disabled: props.busy || props.refreshing || props.qrBusy,
         }, props.qrBusy ? "生成中…" : (props.qr ? "换一张二维码" : "生成二维码")),
         props.qr
           ? h("button", { className: "dga-btn", onClick: props.onCancelQr, disabled: props.qrBusy }, "取消")
@@ -675,9 +737,9 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
         showcaseCard,
 
         h("div", { className: "dga-actions" },
-          h("button", { className: "dga-btn dga-btn-primary", onClick: props.onSaveAndSync, disabled: props.busy },
+          h("button", { className: "dga-btn dga-btn-primary", onClick: props.onSaveAndSync, disabled: props.busy || props.refreshing },
             props.busy ? "处理中…" : "保存并同步"),
-          h("button", { className: "dga-btn", onClick: props.onSaveOnly, disabled: props.busy }, "仅保存"),
+          h("button", { className: "dga-btn", onClick: props.onSaveOnly, disabled: props.busy || props.refreshing }, "仅保存"),
           h("span", { className: "dga-msg" }, props.message || "")),
         !props.writable
           ? h("p", { className: "dga-hint", style: { marginTop: 12 } },
@@ -701,17 +763,16 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
   /**
    * Rarity tint used behind item and character icons.
    *
-   * This is the game's own rarity palette: 5★ gold-orange, 4★ purple, 3★ blue,
-   * 2★ green, 1★ grey. 3★ is blue, not red — the wish screen shows 3★ weapons on
+   * This is the game's own rarity palette: 5★ gold-orange, 4★ purple, 3★ blue, // taste-skill-ignore: game rarity / completion data, not decorative emoji.
+   * 2★ green, 1★ grey. 3★ is blue, not red — the wish screen shows 3★ weapons on // taste-skill-ignore: game rarity / completion data, not decorative emoji.
    * a blue card.
    */
   var RARITY_TINT = { 5: "#e0a33e", 4: "#a256e1", 3: "#4f8fe0", 2: "#3fa05e", 1: "#8e8e8e" };
 
-  /** Soft radial tint so the icon sits on a rarity card instead of transparent. */
+  /** Flat rarity tint: game artwork keeps its identity without decorative gradients. */
   function rarityBackground(rarity) {
     var tint = RARITY_TINT[Number(rarity)] || RARITY_TINT[1];
-    return "radial-gradient(125% 125% at 50% 0%, color-mix(in srgb, " + tint +
-      " 62%, transparent), color-mix(in srgb, " + tint + " 20%, transparent))";
+    return "color-mix(in srgb, " + tint + " 28%, transparent)";
   }
 
   var RARITY_COLOR = { 5: "var(--dga-gold)", 4: "#9c7bb8", 3: "#5f8fc0", 2: "#5c9c6a", 1: "#8b93a5" };
@@ -815,7 +876,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
           fallback: h(SlotGlyph, { slot: a.slot, size: 26, color: color }),
         }),
         h("div", { className: "dga-artiHeadText" },
-          h("div", { className: "dga-artiSet", title: a.setName }, a.setName + " " + (a.rarity || 5) + "★"),
+          h("div", { className: "dga-artiSet", title: a.setName }, a.setName + " " + (a.rarity || 5) + "★"), // taste-skill-ignore: game rarity / completion data, not decorative emoji.
           h("div", { className: "dga-artiSlot" }, a.slotZh + " · +" + (a.level == null ? "-" : a.level - 1)))),
       a.mainStat
         ? h("div", { className: "dga-artiMain" },
@@ -974,7 +1035,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
   }
 
   function StatTile(props) {
-    return h("div", { className: "dga-tile" + (props.onClick ? " dga-tileLink" : ""), onClick: props.onClick, title: props.title || "" },
+    return h(props.onClick ? "button" : "div", { type: props.onClick ? "button" : undefined, className: "dga-tile" + (props.onClick ? " dga-tileLink" : ""), onClick: props.onClick, title: props.title || "" },
       h("div", { className: "dga-tileValue" }, props.value),
       h("div", { className: "dga-tileLabel" }, props.label));
   }
@@ -1236,7 +1297,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
       fallback: function () {
         var peak = Math.max.apply(null, list.map(function (entry) { return entry.count; })) || 1;
         return h("div", { className: "dga-bars" }, list.map(function (entry) {
-          return h("div", { className: "dga-barRow", key: entry.key },
+          return h(props.onPick ? "button" : "div", { className: "dga-barRow", key: entry.key, type: props.onPick ? "button" : undefined, onClick: props.onPick ? function () { props.onPick(entry.key); } : undefined },
             h(ElementGlyph, { element: entry.key, size: 20 }),
             h("span", { className: "dga-barLabel", style: { width: 34 } }, entry.key === "none" ? "其他" : entry.zh),
             h("span", { className: "dga-barTrack" },
@@ -1247,7 +1308,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
       build: function (Chart, c, canvas) {
         var hex = ELEMENT_CHART_HEX[c.dark ? "dark" : "light"];
         var labels = list.map(function (entry) { return entry.key === "none" ? "其他" : entry.zh; });
-        var keys = list.map(function (entry) { return entry.key; }); if (props.onPick && !canvas.dataset.pickBound) { canvas.dataset.pickBound = "1"; var host = canvas.parentElement || canvas; host.style.cursor = "pointer"; host.addEventListener("click", function (event) { var chart = Chart.getChart ? Chart.getChart(canvas) : null; if (!chart || !chart.scales || !chart.scales.y) return; var rect = canvas.getBoundingClientRect(); var index = Math.round(chart.scales.y.getValueForPixel(event.clientY - rect.top)); if (index == null || index < 0 || index >= keys.length) return; props.onPick(keys[index]); }); }
+        var keys = list.map(function (entry) { return entry.key; });
         var iconPlugin = {
           id: "dgaElementGlyphs",
           afterDraw: function (chart) {
@@ -1283,7 +1344,12 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
             indexAxis: "y",
             responsive: true,
             maintainAspectRatio: false,
-            animation: { duration: 520 },
+            animation: { duration: prefersReducedMotion() ? 0 : 520 },
+            onClick: function (event, active, chart) {
+              if (!props.onPick || !chart.scales.y) return;
+              var index = Math.round(chart.scales.y.getValueForPixel(event.y));
+              if (index >= 0 && index < keys.length) props.onPick(keys[index]);
+            },
             layout: { padding: { left: 62, right: 34 } },
             scales: {
               x: {
@@ -1522,7 +1588,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
                       indexAxis: "y",
                       responsive: true,
                       maintainAspectRatio: false,
-                      animation: { duration: 520 },
+                      animation: { duration: prefersReducedMotion() ? 0 : 520 },
                       layout: { padding: { right: 30 } },
                       scales: {
                         x: {
@@ -1694,7 +1760,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
         h("div", { className: "dga-charHeadText" },
           h("div", { className: "dga-charName" }, c.name),
           h("div", { className: "dga-sub" },
-            "Lv." + c.level + " · " + c.rarity + "★ · " + (c.elementZh || c.element) + " · " + (c.weaponTypeZh || c.weaponType),
+            "Lv." + c.level + " · " + c.rarity + "★ · " + (c.elementZh || c.element) + " · " + (c.weaponTypeZh || c.weaponType), // taste-skill-ignore: game rarity / completion data, not decorative emoji.
             c.levelHintOnly
               ? h("span", { className: "dga-levelNote", title: "养成计算器的等级上限是 90；这个等级取自历史记录" }, " · 历史记录")
               : null),
@@ -1773,7 +1839,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
                   h("div", { className: "dga-sub" },
                     "Lv." + weapon.level +
                     (weapon.refinement ? " · 精炼 " + weapon.refinement : "") +
-                    " · " + weapon.rarity + "★")));
+                    " · " + weapon.rarity + "★"))); // taste-skill-ignore: game rarity / completion data, not decorative emoji.
             } }))
         : null,
 
@@ -1867,10 +1933,12 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     return h("div", { className: "dga-modeSwitch" },
       h("button", {
         className: "dga-modeBtn" + (props.mode === "mine" ? " dga-modeBtnOn" : ""),
+        "aria-pressed": props.mode === "mine",
         onClick: function () { props.onChange("mine"); },
       }, "我的", h("span", { className: "dga-modeNum" }, props.owned == null ? "" : String(props.owned))),
       h("button", {
         className: "dga-modeBtn" + (props.mode === "codex" ? " dga-modeBtnOn" : ""),
+        "aria-pressed": props.mode === "codex",
         onClick: function () { props.onChange("codex"); },
       }, "图鉴", h("span", { className: "dga-modeNum" }, props.total == null ? "" : String(props.total))));
   }
@@ -1892,8 +1960,6 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     var elementFilter = elementState[0], setElementFilter = elementState[1];
     var moreState = React.useState(false);
     var showMore = moreState[0], setShowMore = moreState[1];
-    if (!codex) return h("div", { className: "dga-scroll" }, h("div", { className: "dga-skelStack" }, h(ListSkeleton)));
-    if (codex.error) return h("div", { className: "dga-scroll" }, h("div", { className: "dga-empty" }, "图鉴读取失败：" + codex.error));
 
     React.useEffect(function () {
       var intent = props.intent;
@@ -1902,6 +1968,8 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
       if (intent.rarity) setRarityFilter(intent.rarity);
       if (intent.own) setOwnFilter(intent.own);
     }, [props.intent]);
+    if (!codex) return h("div", { className: "dga-scroll" }, h("div", { className: "dga-skelStack" }, h(ListSkeleton)));
+    if (codex.error) return h("div", { className: "dga-scroll" }, h("div", { className: "dga-empty" }, "图鉴读取失败：" + codex.error, h("button", { className: "dga-btn", onClick: props.onRetry }, "重新读取")));
     var rows = codex.characters || [];
     var typeStats = {};
     var rarityStats = {};
@@ -1953,7 +2021,8 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
       });
     }
     var chip = function (key, label, active, onClick) {
-      return h("button", { key: key, className: "dga-chipBtn" + (active ? " dga-chipBtnOn" : ""), onClick: onClick }, label);
+      return h("button", { key: key, className: "dga-chipBtn" + (active ? " dga-chipBtnOn" : ""),
+        type: "button", "aria-pressed": Boolean(active), onClick: onClick }, label);
     };
 
     // 已选的筛选 → 搜索框后面的可删除标签
@@ -1971,7 +2040,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
       tags.push({ key: elementFilter[e2], label: ELEMENT_LABEL[elementFilter[e2]] || elementFilter[e2], kind: "element" });
     }
     for (var r2 = 0; r2 < rarityFilter.length; r2 += 1) {
-      tags.push({ key: rarityFilter[r2], label: rarityFilter[r2] + "★", kind: "rarity" });
+      tags.push({ key: rarityFilter[r2], label: rarityFilter[r2] + "★", kind: "rarity" }); // taste-skill-ignore: game rarity / completion data, not decorative emoji.
     }
     var removeTag = function (tag) {
       if (tag.kind === "group") setGroupFilter(groupFilter.filter(function (k) { return k !== tag.key; }));
@@ -1988,7 +2057,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
       h("div", { className: "dga-searchRow" },
         h("input", {
           className: "dga-searcher",
-          placeholder: "搜索角色…",
+          placeholder: "搜索角色…", "aria-label": "搜索角色…", type: "search",
           value: query,
           onChange: function (event) { setQuery(event.target.value); },
           style: { width: 180, flex: "0 0 180px" },
@@ -2029,7 +2098,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
                 title: group.missing.length ? "缺：" + group.missing.join("、") : "已集齐",
                 onClick: function () { toggle(groupFilter, setGroupFilter, group.key); },
               },
-                on ? h("span", { className: "dga-pillTick" }, "✓") : null,
+                on ? h("span", { className: "dga-pillTick" }, "✓") : null, // taste-skill-ignore: game rarity / completion data, not decorative emoji.
                 h("span", { className: "dga-pillLabel" }, group.label),
                 h("span", { className: "dga-pillNum" + (done ? " dga-pillNumDone" : "") },
                   group.owned, h("span", { className: "dga-pillTotal" }, "/" + group.total)));
@@ -2083,14 +2152,14 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
               },
               onClick: function () { toggle(weaponFilter, setWeaponFilter, pair[0]); },
             },
-              on ? h("span", { className: "dga-pillTick" }, "✓") : null,
+              on ? h("span", { className: "dga-pillTick" }, "✓") : null, // taste-skill-ignore: game rarity / completion data, not decorative emoji.
               h("span", { className: "dga-pillLabel" }, pair[1]),
               h("span", { className: "dga-pillNum" + (done ? " dga-pillNumDone" : "") },
                 stat.owned, h("span", { className: "dga-pillTotal" }, "/" + stat.total)));
           })));
       })(),
       (function () {
-        var STARS = [[5, "5★"], [4, "4★"]];
+        var STARS = [[5, "5★"], [4, "4★"]]; // taste-skill-ignore: game rarity / completion data, not decorative emoji.
         return h("div", { className: "dga-filterRow", key: "rarity" },
           h("span", { className: "dga-filterCat" }, "星级"),
           h("div", { className: "dga-pillRow" }, STARS.map(function (pair) {
@@ -2110,7 +2179,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
               },
               onClick: function () { toggle(rarityFilter, setRarityFilter, key); },
             },
-              on ? h("span", { className: "dga-pillTick" }, "✓") : null,
+              on ? h("span", { className: "dga-pillTick" }, "✓") : null, // taste-skill-ignore: game rarity / completion data, not decorative emoji.
               h("span", { className: "dga-pillLabel" }, pair[1]),
               h("span", { className: "dga-pillNum" + (done ? " dga-pillNumDone" : "") },
                 stat.owned, h("span", { className: "dga-pillTotal" }, "/" + stat.total)));
@@ -2139,7 +2208,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
           h("div", { className: "dga-itemText" },
             h("div", { className: "dga-itemName" }, c.name),
             h("div", { className: "dga-sub" },
-              c.rarity + "★ · " + (c.elementZh || "") + " · " + (c.typeZh || "")),
+              c.rarity + "★ · " + (c.elementZh || "") + " · " + (c.typeZh || "")), // taste-skill-ignore: game rarity / completion data, not decorative emoji.
             h("div", { className: "dga-sub dga-wStats" },
               (c.body ? c.body + " · " : "") + (c.owned ? "Lv." + c.level + (c.constellation ? " · " + c.constellation + "命" : "") : (c.region || "未收集"))),
             h("div", { className: "dga-codexBadge" + (c.owned ? " dga-codexBadgeOwn" : "") },
@@ -2151,7 +2220,18 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     var snapshot = props.summary;
     var list = snapshot.characters || [];
     var query = props.query;
-    var selected = props.selected;
+    var listRef = React.useRef(null);
+    var backRef = React.useRef(null);
+    var wasDetailOpen = React.useRef(false);
+    React.useEffect(function () {
+      var back = backRef.current;
+      if (props.detailOpen && !wasDetailOpen.current && back && back.getClientRects().length) back.focus();
+      if (!props.detailOpen && wasDetailOpen.current && listRef.current) {
+        var previous = listRef.current.querySelector('[aria-pressed="true"].dga-row');
+        if (previous) previous.focus({ preventScroll: true });
+      }
+      wasDetailOpen.current = props.detailOpen;
+    }, [props.detailOpen]);
 
     var sortState = React.useState("level");
     var sort = sortState[0], setSort = sortState[1];
@@ -2214,6 +2294,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
       return h("button", {
         key: key,
         className: "dga-chipBtn" + (active ? " dga-chipBtnOn" : ""),
+        type: "button", "aria-pressed": Boolean(active),
         onClick: onClick,
       }, label);
     };
@@ -2225,27 +2306,28 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
       total: codex ? codex.total : null,
       onChange: function (next) { setMode(next); },
     });
-    if (mode === "codex" && codex) {
+    if (mode === "codex") {
       return h("div", { className: "dga-col" },
         h("div", { className: "dga-modeRow" }, modeSwitch),
-        h(CharacterCodexView, { codex: codex, intent: props.intent }));
+        h(CharacterCodexView, { codex: codex, intent: props.intent, onRetry: function () { setCodex(null); } }));
     }
 
     return h("div", { className: "dga-col" },
       h("div", { className: "dga-modeRow" }, modeSwitch),
-      h("div", { className: "dga-body" },
-      h("div", { className: "dga-col-list" },
+      h("div", { className: "dga-body dga-charSplit" + (props.detailOpen ? " dga-detailOpen" : "") },
+      h("div", { className: "dga-col-list", ref: listRef },
         h("input", {
           className: "dga-searcher",
-          placeholder: "搜索角色…",
+          placeholder: "搜索角色…", "aria-label": "搜索角色…", type: "search",
           value: query,
           onChange: function (event) { props.onQuery(event.target.value); },
         }),
         h("div", { className: "dga-chipRow" },
-          h("span", { key: "all", className: "dga-elPick" + (!elementFilter ? " dga-elPickOn" : ""), onClick: function () { setElementFilter(""); }, title: "全部" }, "全部"),
+          h("button", { type: "button", "aria-pressed": !elementFilter, key: "all", className: "dga-elPick" + (!elementFilter ? " dga-elPickOn" : ""), onClick: function () { setElementFilter(""); }, title: "全部" }, "全部"),
           elements.map(function (key) {
             var on = elementFilter === key;
-            return h("span", {
+            return h("button", {
+              type: "button", "aria-label": ELEMENT_ZH_KEY[key] || key, "aria-pressed": on,
               key: key,
               className: "dga-elPick" + (on ? " dga-elPickOn" : ""),
               style: on ? { borderColor: elementColor(key) } : null,
@@ -2254,10 +2336,11 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
             }, h(ElementGlyph, { element: key, size: 14 }));
           })),
         h("div", { className: "dga-chipRow" },
-          [["5", "5★", "#d8b566"], ["4", "4★", "#a884d8"]].map(function (pair) {
+          [["5", "5★", "#d8b566"], ["4", "4★", "#a884d8"]].map(function (pair) { // taste-skill-ignore: game rarity / completion data, not decorative emoji.
             var on = rarityPick.indexOf(pair[0]) !== -1;
             var tone = pair[2];
-            return h("span", {
+            return h("button", {
+              type: "button", "aria-pressed": on,
               key: pair[0],
               className: "dga-elPick dga-rarityPick" + (on ? " dga-rarityPickOn" : ""),
               style: {
@@ -2276,10 +2359,15 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
         h("div", { className: "dga-sub", style: { padding: "4px 10px 6px" } },
           sorted.length + " / " + list.length + " 个角色" +
           (showcaseCount ? " · 展柜 " + showcaseCount + " 个（有圣遗物词条）" : "")),
+        !sorted.length ? h("div", { className: "dga-empty", role: "status" },
+          h("p", { className: "dga-emptyTitle" }, "没有匹配的角色"),
+          "试试其他名字，或清除当前筛选。",
+          h("button", { className: "dga-btn", onClick: function () { props.onQuery(""); setElementFilter(""); setRarityPick([]); } }, "清除筛选")) : null,
         sorted.map(function (c) {
-          return h("div", {
+          return h("button", {
+            type: "button", "aria-pressed": props.selectedName === c.name,
             key: c.id,
-            className: "dga-row" + (selected && selected.id === c.id ? " dga-row-on" : ""),
+            className: "dga-row" + (props.selectedName === c.name ? " dga-row-on" : ""),
             onClick: function () { props.onSelect(c.name); },
           },
             h(Art, { src: c.icon, alt: c.name, size: 36, rarity: c.rarity, style: { borderColor: elementColor(c.element) } }),
@@ -2288,10 +2376,13 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
               c.showcase ? h("span", { className: "dga-showcaseTag", title: "在游戏内角色展柜里，能读到圣遗物主副词条" }, "展柜") : null),
             h("span", { className: "dga-rowlv", title: c.levelHintOnly ? "等级取自历史记录（计算器上限 90）" : undefined }, "Lv." + c.level));
         })),
-      h("div", { className: "dga-col-detail" },
+      h("div", { className: "dga-col-detail", "aria-busy": props.loading },
+        h("button", { className: "dga-btn dga-detailBack", ref: backRef, onClick: props.onBack }, "← 返回角色列表"),
         props.loading
-          ? h("div", { className: "dga-col-detail" }, h(ListSkeleton))
-          : h(CharacterDetail, { character: props.selected, onExport: props.onExport }))));
+          ? h("div", { role: "status", "aria-label": "正在读取角色详情" }, h(ListSkeleton))
+          : props.error
+            ? h("div", { className: "dga-empty", role: "alert" }, h("p", { className: "dga-emptyTitle" }, "角色详情读取失败"), props.error, h("button", { className: "dga-btn", onClick: props.onRetry }, "重新读取"))
+            : h(CharacterDetail, { character: props.selected, onExport: props.onExport }))));
   }
 
   // ── weapons ─────────────────────────────────────────────────────────────
@@ -2304,17 +2395,13 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     var sub = detail.subLabel
       ? (detail.subValue ? detail.subLabel + " " + detail.subValue : detail.subLabel)
       : "";
-    return h("div", {
-      className: "dga-wCardRel",
-      onMouseEnter: function (event) { setRect(hoverBoxOf(event.currentTarget)); },
-      onMouseLeave: function () { setRect(null); },
-    },
+    return h("div", Object.assign({ className: "dga-wCardRel" }, weaponDisclosure(rect, setRect, w.name)),
       h("div", { className: "dga-wCard dga-wCodex" + (w.owned ? "" : " dga-wCardOff") },
         h(Art, { src: w.icon, alt: w.name, size: 56, style: { borderColor: RARITY_COLOR[w.rarity] || "var(--dga-el-none)" } }),
         h("div", { className: "dga-itemText" },
           h("div", { className: "dga-itemName" }, w.name),
           h("div", { className: "dga-sub" },
-            w.rarity + "★ · " + (w.typeZh || w.type) + (w.owned && w.level ? " · Lv." + w.level : "") +
+            w.rarity + "★ · " + (w.typeZh || w.type) + (w.owned && w.level ? " · Lv." + w.level : "") + // taste-skill-ignore: game rarity / completion data, not decorative emoji.
             (w.owned && w.refinement ? " · 精炼 " + w.refinement : "")),
           h("div", { className: "dga-sub dga-wStats" },
             detail.baseAtk
@@ -2348,6 +2435,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
 
     React.useEffect(function () {
       if (mode !== "codex" || codex) return;
+      setCodexError("");
       var cancelled = false;
       fetch(API + "/weaponCodex")
         .then(function (res) { return res.json(); })
@@ -2367,11 +2455,12 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
       return h("button", {
         key: key,
         className: "dga-chipBtn" + (active ? " dga-chipBtnOn" : ""),
+        type: "button", "aria-pressed": Boolean(active),
         onClick: onClick,
       }, label);
     };
 
-    if (props.loading) return h("div", { className: "dga-skelStack" }, h(ListSkeleton), h(ListSkeleton));
+    if (props.loading && !rows.length) return h("div", { className: "dga-skelStack", role: "status", "aria-label": "正在读取武器" }, h(ListSkeleton), h(ListSkeleton));
 
     var source = mode === "codex" ? ((codex && codex.weapons) || []) : rows;
     var filtered = source.filter(function (w) {
@@ -2397,8 +2486,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
           ]
         : null);
 
-    var emptyMine = h("div", { className: "dga-empty" }, "没有武器数据。");
-    if (mode === "mine" && !rows.length) return emptyMine;
+    // The codex remains available even before the account owns any weapons.
 
     return h("div", { className: "dga-scroll" },
       header,
@@ -2406,7 +2494,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
         ? h("div", { className: "dga-chipRow" },
             h("input", {
               className: "dga-searcher",
-              placeholder: "搜索武器名…",
+              placeholder: "搜索武器名…", "aria-label": "搜索武器名…", type: "search",
               value: query,
               onChange: function (event) { setQuery(event.target.value); },
               style: { maxWidth: 220 },
@@ -2422,7 +2510,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
       h("div", { className: "dga-chipRow" },
         chip("r0", "全部星级", !rarityFilter, function () { setRarityFilter(0); }),
         [5, 4, 3, 2, 1].map(function (star) {
-          return chip("r" + star, star + "★", rarityFilter === star, function () {
+          return chip("r" + star, star + "★", rarityFilter === star, function () { // taste-skill-ignore: game rarity / completion data, not decorative emoji.
             setRarityFilter(rarityFilter === star ? 0 : star);
           });
         })),
@@ -2433,7 +2521,8 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
             ? filtered.length + " / " + codex.total + " 把 · 已拥有 " + codex.owned + " · " +
               (codex.warning ? codex.warning : "数据来自官方图鉴" + (codex.cached ? "（缓存）" : ""))
             : "正在读取官方图鉴…"),
-      codexError ? h("div", { className: "dga-empty" }, "图鉴读取失败：" + codexError) : null,
+      codexError && mode === "codex" ? h("div", { className: "dga-empty", role: "alert" }, "图鉴读取失败：" + codexError, h("button", { className: "dga-btn", onClick: function () { setCodexError(""); setMode("mine"); } }, "返回我的武器")) : null,
+      !filtered.length && (mode === "mine" || codex) ? h("div", { className: "dga-empty", role: "status" }, h("p", { className: "dga-emptyTitle" }, rows.length || mode === "codex" ? "没有匹配的武器" : "还没有武器数据"), "可以调整筛选，或切换图鉴查看全部武器。", h("button", { className: "dga-btn", onClick: function () { setTypeFilter(""); setRarityFilter(0); setOwnFilter("all"); setQuery(""); } }, "清除筛选")) : null,
       mode === "codex" && !codex && !codexError
         ? h("div", { className: "dga-skelStack" }, h(ListSkeleton), h(ListSkeleton))
         : h("div", { className: "dga-cardGrid" }, filtered.slice(0, mode === "codex" ? shown : filtered.length).map(function (w, index) {
@@ -2454,15 +2543,30 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
    * Hover wrapper shared by the 武器 grid and the character page: renders its
    * children and shows the weapon popover while the pointer is inside.
    */
+  function weaponDisclosure(rect, setRect, label) {
+    function open(event) { setRect(hoverBoxOf(event.currentTarget)); }
+    return {
+      role: "button", tabIndex: 0, "aria-label": label + "，查看武器详情", "aria-expanded": Boolean(rect),
+      onMouseEnter: function (event) { if (!window.matchMedia || window.matchMedia("(hover: hover)").matches) open(event); },
+      onMouseLeave: function (event) { if (!event.currentTarget.contains(document.activeElement)) setRect(null); },
+      onClick: function (event) {
+        if (event.target.closest && event.target.closest(".dga-wPop")) return;
+        if (rect) setRect(null); else open(event);
+      },
+      onKeyDown: function (event) {
+        if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); event.currentTarget.focus({ preventScroll: true }); setRect(null); }
+        else if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) {
+          event.preventDefault(); if (rect) setRect(null); else open(event);
+        }
+      },
+      onBlur: function (event) { if (!event.currentTarget.contains(event.relatedTarget)) setRect(null); }
+    };
+  }
+
   function WeaponHover(props) {
     var on = React.useState(null);
     var rect = on[0], setRect = on[1];
-    return h("div", {
-      className: "dga-wCardRel",
-      style: { position: "relative", display: "block" },
-      onMouseEnter: function (event) { setRect(hoverBoxOf(event.currentTarget)); },
-      onMouseLeave: function () { setRect(null); },
-    },
+    return h("div", Object.assign({ className: "dga-wCardRel", style: { position: "relative", display: "block" } }, weaponDisclosure(rect, setRect, props.weapon.name)),
       props.children(Boolean(rect)),
       rect ? h(WeaponPopover, { w: props.weapon, box: rect }) : null);
   }
@@ -2502,7 +2606,8 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
   /** 已知浮层高度时的最终位置。 */
   function popoverStyle(card, container, height) {
     var box = popoverBounds(container);
-    var left = Math.min(Math.max(box.left + POP_MARGIN, card.left), Math.max(box.left + POP_MARGIN, box.right - POP_W - POP_MARGIN));
+    var width = Math.max(0, Math.min(POP_W, box.right - box.left - POP_MARGIN * 2));
+    var left = Math.min(Math.max(box.left + POP_MARGIN, card.left), Math.max(box.left + POP_MARGIN, box.right - width - POP_MARGIN));
     var roomBelow = box.bottom - card.bottom - POP_GAP - POP_MARGIN;
     var roomAbove = card.top - box.top - POP_GAP - POP_MARGIN;
     // 选「放得下」的一侧；都放不下就选空间大的那侧，并用 maxHeight 截断到正好放得下。
@@ -2513,6 +2618,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     var room = Math.max(120, openUp ? roomAbove : roomBelow);
     return {
       left: Math.round(left - card.left),
+      width: width,
       maxHeight: Math.min(POP_MAX_H, room),
       up: openUp,
     };
@@ -2522,7 +2628,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
   function hoverBoxOf(node) {
     if (!node || !node.getBoundingClientRect) return null;
     var card = node.getBoundingClientRect();
-    var scroller = node.closest ? node.closest(".dga-scroll") : null;
+    var scroller = node.closest ? node.closest(".dga-scroll, .dga-col-detail") : null;
     var container = scroller ? scroller.getBoundingClientRect() : null;
     return { card: card, container: container };
   }
@@ -2543,17 +2649,17 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     var offset = props.box
       ? popoverStyle(props.box.card, props.box.container, measured || 220)
       : { left: 0, up: false, maxHeight: POP_MAX_H };
-    var boxStyle = { left: offset.left, maxHeight: offset.maxHeight };
+    var boxStyle = { left: offset.left, width: offset.width, maxHeight: offset.maxHeight };
     // 贴着卡片下沿或上沿：高度变化时不会出现空档
     if (offset.up) boxStyle.bottom = "calc(100% + " + POP_GAP + "px)";
     else boxStyle.top = "calc(100% + " + POP_GAP + "px)";
     if (!d) {
-      return h("div", { className: "dga-wPop", style: boxStyle, ref: boxRef },
+      return h("div", { className: "dga-wPop", style: boxStyle, ref: boxRef, tabIndex: 0, role: "region", "aria-label": w.name + "详情" },
         h("div", { className: "dga-hint", style: { margin: 0 } }, "暂无这把武器的资料。"));
     }
     var refineIndex = Math.max(0, Math.min(4, (Number(w.refinement) || 1) - 1));
     var passiveText = (d.refines && d.refines[refineIndex]) || (d.refines && d.refines[0]) || "";
-    return h("div", { className: "dga-wPop", style: boxStyle, ref: boxRef },
+    return h("div", { className: "dga-wPop", style: boxStyle, ref: boxRef, tabIndex: 0, role: "region", "aria-label": w.name + "详情" },
       h("div", { className: "dga-wPopStats" },
         h("span", { className: "dga-wPopK" }, "基础攻击力"),
         h("span", { className: "dga-wPopV" }, d.baseAtk == null ? "—" : String(d.baseAtk)),
@@ -2572,17 +2678,13 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     var w = props.w;
     var hoverState = React.useState(null);
     var rect = hoverState[0], setRect = hoverState[1];
-    return h("div", {
-      className: "dga-wCardRel",
-      onMouseEnter: function (event) { setRect(hoverBoxOf(event.currentTarget)); },
-      onMouseLeave: function () { setRect(null); },
-    },
+    return h("div", Object.assign({ className: "dga-wCardRel" }, weaponDisclosure(rect, setRect, w.name)),
       h("div", { className: "dga-wCard" },
         h(Art, { src: w.icon, alt: w.name, size: 56, style: { borderColor: RARITY_COLOR[w.rarity] || "var(--dga-el-none)" } }),
         h("div", { className: "dga-itemText" },
           h("div", { className: "dga-itemName" }, w.name),
           h("div", { className: "dga-sub" },
-            w.rarity + "★ · " + w.typeZh + " · Lv." + w.level +
+            w.rarity + "★ · " + w.typeZh + " · Lv." + w.level + // taste-skill-ignore: game rarity / completion data, not decorative emoji.
             (w.refinement ? " · 精炼 " + w.refinement : "")),
           h("div", { className: "dga-sub" }, w.owner ? "装备于 " + w.owner : "未装备"))),
       rect
@@ -2884,7 +2986,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
       grey: "#5b6272",
     };
     if (typeof document === "undefined" || typeof getComputedStyle !== "function") return fallback;
-    var styles = getComputedStyle(document.documentElement);
+    var styles = getComputedStyle(document.querySelector(".dga-root") || document.documentElement);
     var read = function (name, backup) {
       var value = styles.getPropertyValue(name);
       return value && value.trim() ? value.trim() : backup;
@@ -2950,6 +3052,16 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     var themeMode = modeState[0], setThemeMode = modeState[1];
     var failedState = React.useState("");
     var failed = failedState[0], setFailed = failedState[1];
+    var motionState = React.useState(prefersReducedMotion);
+    var reducedMotion = motionState[0], setReducedMotion = motionState[1];
+    React.useEffect(function () {
+      if (typeof window.matchMedia !== "function") return;
+      var preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+      function changed() { setReducedMotion(preference.matches); }
+      if (!preference.addEventListener) return;
+      preference.addEventListener("change", changed);
+      return function () { preference.removeEventListener("change", changed); };
+    }, []);
 
     React.useEffect(function () {
       if (typeof MutationObserver === "undefined") return undefined;
@@ -2979,7 +3091,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
           chartRef.current = null;
         }
       };
-    }, [themeMode, props.depsKey]);
+    }, [themeMode, props.depsKey, reducedMotion]);
 
     if (failed) {
       // 图表库没加载成功（例如面板与 host 版本不同步）时退回纯 CSS 版本
@@ -2988,7 +3100,8 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     }
     return h("div", { className: "dga-chart" + (props.narrow ? " dga-chartNarrow" : "") },
       h("div", { className: "dga-chartCanvas", style: { height: (props.height || 240) + "px" } },
-        h("canvas", { ref: canvasRef })));
+        h("canvas", { ref: canvasRef, "aria-hidden": true })),
+      props.fallback ? h("details", { className: "dga-chartData" }, h("summary", null, "查看图表数据"), props.fallback()) : null);
   }
 
   /** 抽卡页：星级分布（单行横向堆叠条，五星在最左、三星在最右）。 */
@@ -3026,7 +3139,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
             indexAxis: "y",
             responsive: true,
             maintainAspectRatio: false,
-            animation: { duration: 500 },
+            animation: { duration: prefersReducedMotion() ? 0 : 500 },
             layout: { padding: { left: 0, right: 8 } },
             scales: {
               x: { stacked: true, grid: { color: c.grid, drawTicks: false }, ticks: { color: c.muted, font: { size: 10 } }, border: { display: false } },
@@ -3098,7 +3211,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            animation: { duration: 560 },
+            animation: { duration: prefersReducedMotion() ? 0 : 560 },
             interaction: { mode: "index", intersect: false },
             scales: {
               x: { grid: { display: false }, ticks: { color: c.muted, font: { size: 11 } }, border: { display: false } },
@@ -3165,7 +3278,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            animation: { duration: 520 },
+            animation: { duration: prefersReducedMotion() ? 0 : 520 },
             layout: { padding: { top: 18 } },
             scales: {
               x: { grid: { display: false }, ticks: { color: c.muted, font: { size: 11 } }, border: { display: false } },
@@ -3474,7 +3587,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
         "命之座 " + (c.constellation || 0),
         (c.elementZh || c.element || "") + "元素",
         c.weaponTypeZh || c.weaponType || "",
-        (c.rarity || 0) + "★",
+        (c.rarity || 0) + "★", // taste-skill-ignore: game rarity / completion data, not decorative emoji.
       ];
       pills.forEach(function (label) {
         ctx.font = "500 13px system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif";
@@ -3580,7 +3693,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
       text(
         ctx,
         weapon
-          ? "Lv." + weapon.level + (weapon.refinement ? " · 精炼 " + weapon.refinement : "") + " · " + weapon.rarity + "★"
+          ? "Lv." + weapon.level + (weapon.refinement ? " · 精炼 " + weapon.refinement : "") + " · " + weapon.rarity + "★" // taste-skill-ignore: game rarity / completion data, not decorative emoji.
           : "—",
         PAD + 92, y + 70, { size: 13, color: POSTER.soft },
       );
@@ -3762,6 +3875,14 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     var character = charState[0], setCharacter = charState[1];
     var charLoadingState = React.useState(false);
     var charLoading = charLoadingState[0], setCharLoading = charLoadingState[1];
+    var charRequestRef = React.useRef(0);
+    var charErrorState = React.useState("");
+    var charError = charErrorState[0], setCharError = charErrorState[1];
+    var selectedNameState = React.useState("");
+    var selectedName = selectedNameState[0], setSelectedName = selectedNameState[1];
+    var detailOpenState = React.useState(false);
+    var detailOpen = detailOpenState[0], setDetailOpen = detailOpenState[1];
+    React.useEffect(function () { return function () { charRequestRef.current += 1; }; }, []);
 
     var weaponsState = React.useState([]);
     var weapons = weaponsState[0], setWeapons = weaponsState[1];
@@ -3815,6 +3936,9 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
 
     var draftState = React.useState(draftFrom(null));
     var draft = draftState[0], setDraft = draftState[1];
+    var draftEditRef = React.useRef(0);
+    var summaryRequestRef = React.useRef(0);
+    var syncFlightRef = React.useRef(null);
 
     // The Host registers a bundle's Config under the LOADER entry id, which is
     // `include:<patch row id>` here — not the bare package name. Probe both so
@@ -3940,6 +4064,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     }
 
     function setField(key, value) {
+      draftEditRef.current += 1;
       setDraft(function (previous) {
         var next = Object.assign({}, previous);
         next[key] = value;
@@ -4005,13 +4130,17 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     }
 
     function loadSummary(force) {
+      var generation = ++summaryRequestRef.current;
+      var editGeneration = draftEditRef.current;
       setLoading(true);
       var request = force ? postJson("/sync") : getJson("/summary");
       return request
         .then(function (data) {
+          if (generation !== summaryRequestRef.current) return;
           var state = (data && data.state) || null;
           if (state) {
             setDraft(function (previous) {
+              if (draftEditRef.current !== editGeneration || draftEditRef.current > 0) return previous;
               var next = draftFrom(state.config);
               // Keep an in-progress cookie edit across a refresh.
               next.miyousheCookie = previous.miyousheCookie;
@@ -4034,20 +4163,28 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
           return data;
         })
         .catch(function (failure) {
-          showMessage(String(failure && failure.message ? failure.message : failure), true);
+          if (generation === summaryRequestRef.current) showMessage(String(failure && failure.message ? failure.message : failure), true);
         })
-        .then(function () { setLoading(false); });
+        .then(function () { if (generation === summaryRequestRef.current) setLoading(false); });
     }
 
-    function loadCharacter(name) {
+    function loadCharacter(name, openDetail) {
       if (!name) return;
+      var request = ++charRequestRef.current;
+      setSelectedName(name);
+      if (openDetail !== false) setDetailOpen(true);
+      setCharError("");
       setCharLoading(true);
       getJson("/character?name=" + encodeURIComponent(name))
         .then(function (data) {
-          setCharacter(data && data.ok ? data.character : null);
+          if (request !== charRequestRef.current) return;
+          if (!data || !data.ok || !data.character) throw new Error((data && data.error) || "暂时无法读取该角色，请重试。");
+          setCharacter(data.character);
         })
-        .catch(function (failure) { showMessage(String(failure && failure.message ? failure.message : failure), true); })
-        .then(function () { setCharLoading(false); });
+        .catch(function (failure) {
+          if (request === charRequestRef.current) setCharError(String(failure && failure.message ? failure.message : failure));
+        })
+        .then(function () { if (request === charRequestRef.current) setCharLoading(false); });
     }
 
     React.useEffect(function () {
@@ -4060,27 +4197,32 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     }, [tab]);
 
     React.useEffect(function () {
-      if (tab !== "weapons" || weapons.length) return;
+      if (tab !== "weapons") return;
+      var cancelled = false;
       setWeaponsLoading(true);
       getJson("/weapons")
-        .then(function (data) { if (data && data.ok) setWeapons(data.weapons || []); })
-        .catch(function () {})
-        .then(function () { setWeaponsLoading(false); });
-    }, [tab]);
+        .then(function (data) { if (!cancelled && data && data.ok) setWeapons(data.weapons || []); })
+        .catch(function (failure) { if (!cancelled) showMessage("武器读取失败：" + String(failure.message || failure), true); })
+        .then(function () { if (!cancelled) setWeaponsLoading(false); });
+      return function () { cancelled = true; };
+    }, [tab, summary]);
 
     React.useEffect(function () {
       if (!summary || !summary.characters || !summary.characters.length) return;
-      if (character) return;
-      loadCharacter(summary.characters[0].name);
+      if (charLoading) return;
+      var current = summary.characters.find(function (item) { return item.name === selectedName; });
+      loadCharacter(current ? current.name : summary.characters[0].name, false);
     }, [summary]);
 
     function onSync() {
+      if (syncFlightRef.current) return syncFlightRef.current;
+      if (busy || verifyBusy) return Promise.resolve();
       setSyncing(true);
-      loadSummary(true).then(function () {
-        setWeapons([]);
-        if (character) loadCharacter(character.name);
+      syncFlightRef.current = loadSummary(true).finally(function () {
         setSyncing(false);
+        syncFlightRef.current = null;
       });
+      return syncFlightRef.current;
     }
 
     function fieldsFromDraft() {
@@ -4443,10 +4585,12 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
         state: state || {},
         writable: writable,
         busy: busy,
+        refreshing: syncing || loading,
         message: message,
         setField: setField,
         setSource: function (id) { setField("source", id); },
         setMiyousheUid: function (value) {
+          draftEditRef.current += 1;
           setDraft(function (previous) {
             var next = Object.assign({}, previous);
             next.miyousheUid = value;
@@ -4506,6 +4650,9 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
         onQuery: setQuery,
         selected: character,
         loading: charLoading,
+        selectedName: selectedName, error: charError, detailOpen: detailOpen,
+        onBack: function () { charRequestRef.current += 1; setCharLoading(false); setDetailOpen(false); },
+        onRetry: function () { loadCharacter(selectedName); },
         onSelect: function (name) { setCharacter(null); loadCharacter(name); },
         onExport: exportCharacterImage,
       });
@@ -4532,18 +4679,29 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     return h("div", { className: "dga-root" },
       h("div", { className: "dga-head" },
         h("div", { className: "dga-grow" },
-          h("div", { className: "dga-title" }, "原神启动"),
+          h("h1", { className: "dga-title" }, "原神启动"),
           h("div", { className: "dga-sub" },
             state
               ? (SOURCE_LABEL[state.source] || state.source) +
                 (state.uid ? " · UID " + state.uid : "") +
                 " · 同步于 " + when(state.fetchedAt)
               : loading ? "读取中…" : "尚未配置")),
-        h("button", { className: "dga-btn dga-btn-primary", onClick: onSync, disabled: syncing }, syncing ? "同步中…" : "同步")),
-      h("div", { className: "dga-tabs" }, tabs.map(function (item) {
+        h("button", { className: "dga-btn dga-btn-primary", onClick: onSync, disabled: syncing || loading || busy || verifyBusy, "aria-label": "同步账号数据" }, syncing ? "同步中…" : "同步")),
+      h("div", { className: "dga-tabs", role: "tablist", "aria-label": "原神账号页面" }, tabs.map(function (item) {
         return h("button", {
           key: item.id,
           className: "dga-tab" + (tab === item.id ? " dga-tab-on" : ""),
+          role: "tab", id: "dga-tab-" + item.id, "aria-selected": tab === item.id,
+          "aria-controls": "dga-panel", tabIndex: tab === item.id ? 0 : -1,
+          onKeyDown: function (event) {
+            var offset = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+            if (!offset && event.key !== "Home" && event.key !== "End") return;
+            event.preventDefault();
+            var index = tabs.indexOf(item);
+            var next = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : (index + offset + tabs.length) % tabs.length;
+            var target = event.currentTarget.parentNode.querySelectorAll('[role="tab"]')[next];
+            if (target) { target.focus(); target.click(); target.scrollIntoView({ block: "nearest", inline: "nearest" }); }
+          },
           onClick: function () {
             tabTouched.current = true;
             panelTabMemory = item.id;
@@ -4554,27 +4712,17 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
       // Feedback lives above the panel body, not inside the wizard: pressing
       // the header's 同步 from another tab must still say what happened.
       message
-        ? h("div", { className: "dga-banner" + (messageError ? " dga-banner-err" : "") }, message)
+        ? h("div", { className: "dga-banner" + (messageError ? " dga-banner-err" : ""), role: messageError ? "alert" : "status" }, h("span", { className: "dga-bannerText" }, message), h("button", { className: "dga-dismiss", "aria-label": "关闭提示", onClick: function () { setMessage(""); } }, "×"))
         : null,
-      body,
-      // 同步期间盖住整个面板：按钮、页签、卡片都点不到
       syncing || loading
-        ? h("div", { className: "dga-lock", "aria-busy": "true" },
-            h("div", { className: "dga-lockCard", role: "status" },
-              h("span", { className: "dga-spinner", "aria-hidden": "true" },
-                h("svg", { viewBox: "0 0 20 20", width: 18, height: 18 },
-                  h("circle", { cx: 10, cy: 10, r: 8, fill: "none", stroke: "currentColor", strokeOpacity: 0.25, strokeWidth: 2 }),
-                  h("path", {
-                    d: "M10 2a8 8 0 0 1 8 8",
-                    fill: "none",
-                    stroke: "currentColor",
-                    strokeWidth: 2,
-                    strokeLinecap: "round",
-                  }))),
-              h("div", null,
-                h("div", { className: "dga-lockTitle" }, loading && !syncing ? "正在读取账号数据" : "正在同步账号数据"),
-                h("div", { className: "dga-lockSub" }, loading && !syncing ? "读取本地快照，稍等一下" : "从米游社与展柜镜像拉取，通常几秒"))))
-        : null);
+        ? h("div", { className: "dga-syncNotice", role: "status" },
+            h("span", { className: "dga-spinner", "aria-hidden": true },
+              h("svg", { viewBox: "0 0 20 20", width: 18, height: 18 },
+                h("circle", { cx: 10, cy: 10, r: 8, fill: "none", stroke: "currentColor", strokeOpacity: .25, strokeWidth: 2 }),
+                h("path", { d: "M10 2a8 8 0 0 1 8 8", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round" }))),
+            syncing ? "正在同步账号数据，仍可浏览已读取的内容…" : "正在读取账号数据…")
+        : null,
+      h("div", { className: "dga-view", id: "dga-panel", role: "tabpanel", "aria-labelledby": "dga-tab-" + tab, tabIndex: 0 }, body));
   }
 
   // ── sidebar icon ────────────────────────────────────────────────────────
