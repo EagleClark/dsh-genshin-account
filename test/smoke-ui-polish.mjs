@@ -218,7 +218,8 @@ await test('chart preference changes rebuild charts and expose equivalent data',
   const chart = declaration('ChartCard')
   assert.match(chart, /\[themeMode, props\.depsKey, reducedMotion\]/)
   assert.match(chart, /preference\.removeEventListener\("change", changed\)/)
-  assert.match(chart, /h\("details", \{ className: "dga-chartData" \}/)
+  // 图表不再把同一份数据再折叠一遍（与图重复）；仅在加载失败时才用文字兜底
+  assert.ok(!chart.includes('dga-chartData'), 'chart must not duplicate its data below the canvas')
   assert.match(chart, /props\.fallback\(\)/)
 })
 console.log(`\n${checks} passed, ${failures.length} failed. Isolated source/handler checks only; no live UI validation.`)

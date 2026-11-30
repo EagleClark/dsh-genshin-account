@@ -567,7 +567,6 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     ".dga-artiMain{background:var(--dsw-alias-bg-layer-3)}",
     ".dga-artiStatL,.dga-cvL,.dga-showcaseTag,.dga-tierChip,.dga-lostChip,.dga-monthLabel,.dga-monthVal,.dga-artiSubRolls{font-size:11px;letter-spacing:0}",
     ".dga-monthBar{background:var(--dga-gold);min-height:0}",
-    ".dga-chartData{margin-top:12px;color:var(--dga-ink-soft);font-size:12px}.dga-chartData summary{cursor:pointer;padding:6px 0;min-height:32px}.dga-chartData[open] summary{margin-bottom:8px}.dga-chartData button.dga-barRow{appearance:none;font:inherit;border:0;border-radius:6px;width:100%;padding:8px;background:transparent;color:inherit;text-align:left;cursor:pointer}.dga-chartData button.dga-barRow:hover{background:var(--dsw-alias-interactive-bg-hover)}",
     ".dga-modeRow{padding:16px 24px 10px}",
     ".dga-modeSwitch{border-radius:8px;background:var(--dsw-alias-bg-layer-2)}",
     ".dga-modeBtn{min-height:32px;border-radius:6px;padding:4px 16px}",
@@ -1345,6 +1344,10 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
             responsive: true,
             maintainAspectRatio: false,
             animation: { duration: prefersReducedMotion() ? 0 : 520 },
+            onHover: function (event, active, chart) {
+              if (!props.onPick || !chart || !chart.canvas) return;
+              chart.canvas.style.cursor = active && active.length ? "pointer" : "default";
+            },
             onClick: function (event, active, chart) {
               if (!props.onPick || !chart.scales.y) return;
               var index = Math.round(chart.scales.y.getValueForPixel(event.y));
@@ -1589,6 +1592,16 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
                       responsive: true,
                       maintainAspectRatio: false,
                       animation: { duration: prefersReducedMotion() ? 0 : 520 },
+                      onHover: function (event, active, chart) {
+                        if (!props.onNavigate || !chart || !chart.canvas) return;
+                        chart.canvas.style.cursor = active && active.length ? "pointer" : "default";
+                      },
+                      onClick: function (event, active, chart) {
+                        if (!props.onNavigate || !chart.scales.x || !active || !active.length) return;
+                        var index = active[0].index;
+                        var band = levelBands[index];
+                        if (band) props.onNavigate({ tab: "characters", level: band.key, own: "all" });
+                      },
                       layout: { padding: { right: 30 } },
                       scales: {
                         x: {
@@ -2248,12 +2261,15 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
       if (intent.rarity) setRarityPick(intent.rarity);
     }, [props.intent]);
     var rarityPickState = React.useState(function () { return initialIntent && initialIntent.rarity ? initialIntent.rarity : charFilterMemory.rarity.slice(); });
+    var levelPickState = React.useState(function () { return initialIntent && initialIntent.level ? initialIntent.level : charFilterMemory.level || ""; });
+    var levelPick = levelPickState[0], setLevelPick = levelPickState[1];
     var lastIntentRef = React.useRef(0);
     if (props.intent && props.intent.tab === "characters" && props.intent.id !== lastIntentRef.current) {
       lastIntentRef.current = props.intent.id;
       rarityPickState[1](props.intent.rarity || []);
+      levelPickState[1](props.intent.level || "");
       elementState[1](props.intent.element || []);
-      charFilterMemory = { element: props.intent.element || [], rarity: props.intent.rarity || [] };
+      charFilterMemory = { element: props.intent.element || [], rarity: props.intent.rarity || [], level: props.intent.level || "" };
     }
     var rarityPick = rarityPickState[0], setRarityPick = rarityPickState[1];
     var modeState = React.useState("mine");
@@ -2272,11 +2288,21 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
 
     var filtered = list.filter(function (c) {
       if (elementFilter && c.element !== elementFilter) return false;
+      if (levelPick) {
+        var lv = Number(c.level) || 0;
+        var inBand = levelPick === "90+" ? lv > 90
+          : levelPick === "90" ? lv === 90
+          : levelPick === "80" ? lv >= 80 && lv < 90
+          : levelPick === "70" ? lv >= 70 && lv < 80
+          : levelPick === "low" ? lv < 70
+          : true;
+        if (!inBand) return false;
+      }
       if (rarityPick.length && rarityPick.indexOf(String(c.rarity)) === -1) return false;
       if (!query) return true;
       return String(c.name).indexOf(query) >= 0 || String(c.elementZh || "").indexOf(query) >= 0;
     });
-    charFilterMemory = { element: elementMulti.slice(), rarity: rarityPick.slice() };
+    charFilterMemory = { element: elementMulti.slice(), rarity: rarityPick.slice(), level: levelPick };
     var sorted = filtered.slice().sort(function (a, b) {
       // Showcase characters are the ones with artifact stats, so they always
       // sit above the rest regardless of the chosen sort.
@@ -2353,6 +2379,11 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
             }, pair[1]);
           })),
         h("div", { className: "dga-chipRow" },
+          [["90+", "90+"], ["90", "90"], ["80", "80-89"], ["70", "70-79"], ["low", "1-69"]].map(function (pair) {
+            var on = levelPick === pair[0];
+            return chip("lv-" + pair[0], pair[1], on, function () { setLevelPick(on ? "" : pair[0]); });
+          })),
+        h("div", { className: "dga-chipRow" },
           [["level", "等级"], ["rarity", "稀有度"], ["constellation", "命座"], ["name", "名字"]].map(function (pair) {
             return chip("sort-" + pair[0], pair[1], sort === pair[0], function () { setSort(pair[0]); });
           })),
@@ -2362,7 +2393,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
         !sorted.length ? h("div", { className: "dga-empty", role: "status" },
           h("p", { className: "dga-emptyTitle" }, "没有匹配的角色"),
           "试试其他名字，或清除当前筛选。",
-          h("button", { className: "dga-btn", onClick: function () { props.onQuery(""); setElementFilter(""); setRarityPick([]); } }, "清除筛选")) : null,
+          h("button", { className: "dga-btn", onClick: function () { props.onQuery(""); setElementFilter(""); setRarityPick([]); setLevelPick(""); } }, "清除筛选")) : null,
         sorted.map(function (c) {
           return h("button", {
             type: "button", "aria-pressed": props.selectedName === c.name,
@@ -3100,8 +3131,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     }
     return h("div", { className: "dga-chart" + (props.narrow ? " dga-chartNarrow" : "") },
       h("div", { className: "dga-chartCanvas", style: { height: (props.height || 240) + "px" } },
-        h("canvas", { ref: canvasRef, "aria-hidden": true })),
-      props.fallback ? h("details", { className: "dga-chartData" }, h("summary", null, "查看图表数据"), props.fallback()) : null);
+        h("canvas", { ref: canvasRef, role: "img", "aria-label": props.ariaLabel || undefined })));
   }
 
   /** 抽卡页：星级分布（单行横向堆叠条，五星在最左、三星在最右）。 */
@@ -3858,7 +3888,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
       if (!intent) return;
       tabTouched.current = true;
       panelTabMemory = intent.tab;
-      setNavIntent({ id: Date.now(), tab: intent.tab, element: intent.element, rarity: intent.rarity, own: intent.own });
+      setNavIntent({ id: Date.now(), tab: intent.tab, element: intent.element, rarity: intent.rarity, level: intent.level, own: intent.own });
       setTab(intent.tab);
     };
 
