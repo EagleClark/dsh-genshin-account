@@ -183,6 +183,8 @@ check('weapons ok', weaponsResult.value.ok === true, JSON.stringify(weaponsResul
 // --- http routes -----------------------------------------------------------
 const routePaths = [...routes.keys()]
 // 16 = 原来的 15 条 + 武器图鉴 /weaponCodex
+check('gacha tool mentions big/small pity', readFileSync(new URL('../lib/index.js', import.meta.url), 'utf8').includes('下次大保底'), 'tool text')
+
 check('routes mounted', routePaths.length === 17, routePaths.join(','))
 check('character codex route exists', routePaths.includes('/dsh-genshin-account/characterCodex'), routePaths.join(','))
 check('weapon codex route exists', routePaths.includes('/dsh-genshin-account/weaponCodex'), routePaths.join(','))
