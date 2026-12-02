@@ -55,6 +55,29 @@ check('each 5★ carries its cost', a.fiveStars.every((s) => s.pity >= 1), JSON.
 check('pity buckets cover every 5★', a.pityBuckets.reduce((sum, b) => sum + b.count, 0) === a.five, JSON.stringify(a.pityBuckets))
 check('monthly activity is ordered', a.monthly.map((m) => m.month).join(',') === '2026-01,2026-02', JSON.stringify(a.monthly))
 check('monthly totals', a.monthly[0].pulls === 80 && a.monthly[1].pulls === 20, JSON.stringify(a.monthly))
+// 大小保底：歪了之后下一颗必出 UP（大保底），没歪则回到 50/50（小保底）
+const guaranteeRecords = {
+  uid: '1',
+  updatedAt: 1,
+  items: [
+    { id: 'g1', gacha_type: '301', rank_type: '5', name: '迪卢克', time: '2026-01-01 00:00:00' },
+    { id: 'g2', gacha_type: '301', rank_type: '5', name: '胡桃', time: '2026-01-02 00:00:00' },
+    { id: 'g3', gacha_type: '302', rank_type: '5', name: '天空之刃', time: '2026-01-03 00:00:00' },
+    { id: 'g4', gacha_type: '302', rank_type: '5', name: '护摩之杖', time: '2026-01-04 00:00:00' },
+    { id: 'g5', gacha_type: '200', rank_type: '5', name: '琴', time: '2026-01-05 00:00:00' },
+  ],
+}
+const g = analyze(guaranteeRecords)
+const charPool = g.banners.find((b) => b.type === 'character')
+const weaponPool = g.banners.find((b) => b.type === 'weapon')
+const stdPool = g.banners.find((b) => b.type === 'standard')
+check('歪了之后下一颗是大保底', g.fiveStars.find((s) => s.name === '胡桃').guaranteed === true)
+check('UP 之后回到小保底', g.fiveStars.find((s) => s.name === '迪卢克').guaranteed === false)
+check('大保底计数', charPool.guarantee.lost === 1 && charPool.guarantee.big === 1, JSON.stringify(charPool.guarantee))
+check('武器池 75/25', weaponPool.guarantee.odds === '75/25', JSON.stringify(weaponPool.guarantee))
+check('常驻池没有大小保底', stdPool.guarantee.applies === false, JSON.stringify(stdPool.guarantee))
+check('池子状态回到小保底', charPool.guarantee.next === 'small', JSON.stringify(charPool.guarantee))
+
 check('empty records analyse to zeros', analyze({ items: [] }).total === 0)
 check('no 5★ means no average', analyze({ items: [{ id: '1', gacha_type: '301', rank_type: '3', time: '2026-01-01 00:00:00' }] }).averageFive === null)
 

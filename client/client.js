@@ -356,6 +356,8 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     ".dga-fiveRow{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--dsw-alias-border-l1)}",
     ".dga-fiveRow:first-child{border-top:none}",
     ".dga-tierChip{flex:0 0 auto;font-size:10.5px;font-weight:600;border:1px solid currentColor;border-radius:999px;padding:0 7px;line-height:17px;white-space:nowrap}",
+    ".dga-guarantee{flex:0 0 auto;font-size:10.5px;font-weight:600;border:1px solid var(--dsw-alias-border-l2);border-radius:999px;padding:0 7px;line-height:17px;color:var(--dsw-alias-label-secondary);white-space:nowrap}",
+    ".dga-guaranteeBig{color:var(--dga-gold);border-color:color-mix(in srgb,var(--dga-gold) 55%,transparent);background:color-mix(in srgb,var(--dga-gold) 12%,transparent)}",
     ".dga-lostChip{flex:0 0 auto;font-size:10.5px;font-weight:700;color:var(--dga-red);border:1px solid var(--dga-red);border-radius:999px;padding:0 6px;line-height:17px}",
     ".dga-fivePool{width:60px;flex:0 0 auto;color:var(--dsw-alias-label-tertiary)}",
     ".dga-cmdList{display:flex;flex-direction:column;gap:6px;margin:2px 0 12px 28px}",
@@ -2901,10 +2903,22 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
           var soft = bucket.sinceFive >= 74;
           return h("div", { className: "dga-pityNow", key: bucket.type },
             h("div", { style: { flex: 1, minWidth: 0 } },
-              h("div", { style: { fontSize: 12.5, fontWeight: 600 } }, bucket.label),
+              h("div", { style: { fontSize: 12.5, fontWeight: 600, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" } },
+                bucket.label,
+                bucket.guarantee && bucket.guarantee.applies
+                  ? h("span", {
+                      className: "dga-guarantee" + (bucket.guarantee.next === "big" ? " dga-guaranteeBig" : ""),
+                      title: bucket.guarantee.next === "big"
+                        ? "上一颗五星歪了，这一颗必出 UP"
+                        : "下一颗五星仍按 " + bucket.guarantee.odds + " 出 UP",
+                    }, bucket.guarantee.next === "big" ? "下次大保底 · 必出 UP" : "下次小保底 · " + bucket.guarantee.odds)
+                  : null),
               h("div", { className: "dga-sub" },
                 "距硬保底 " + left + " 抽 · 累计 " + bucket.pulls + " 抽 " + bucket.five + " 金" +
-                  (soft ? " · 已进软保底" : "")),
+                  (soft ? " · 已进软保底" : "") +
+                  (bucket.guarantee && bucket.guarantee.applies && bucket.guarantee.lost
+                    ? " · 歪 " + bucket.guarantee.lost + " 次（其中 " + bucket.guarantee.big + " 次大保底）"
+                    : "")),
               h("div", { className: "dga-pityBar", style: { width: "100%", marginTop: 6 } },
                 h("span", {
                   className: "dga-pityFill",
@@ -2921,7 +2935,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
             }, bucket.sinceFive + " / 90"));
         })),
         h("p", { className: "dga-hint" },
-          "「已垫」= 这个池子自上一个五星之后又抽了多少次。90 抽为硬保底，74 抽之后进入软保底（概率明显提高）。")),
+          "「已垫」= 这个池子自上一个五星之后又抽了多少次。90 抽为硬保底，74 抽之后进入软保底（概率明显提高）。大小保底是另一回事：角色池五星有 50% 是当期 UP，歪了之后下一颗必出 UP，这颗叫「大保底」；武器池对应 75/25。")),
 
       a.monthly.length
         ? h("div", { className: "dga-block" },
@@ -2968,6 +2982,9 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
                   h("span", { className: "dga-tierChip", style: { color: tier, borderColor: tier } }, item.tier || ""),
                   item.lost
                     ? h("span", { className: "dga-lostChip", title: "角色 / 武器活动祈愿里出到常驻，通常就是小保底歪了" }, "歪")
+                    : null,
+                  item.guaranteed && !item.lost
+                    ? h("span", { className: "dga-bigChip", title: "上一颗五星歪了，所以这颗必出 UP（大保底）" }, "大保底")
                     : null,
                   h("span", { className: "dga-fiveMeta dga-fivePool" }, fivePoolLabel(item)),
                   h("span", { className: "dga-pityBar" },
