@@ -356,6 +356,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     ".dga-fiveRow{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--dsw-alias-border-l1)}",
     ".dga-fiveRow:first-child{border-top:none}",
     ".dga-tierChip{flex:0 0 auto;font-size:10.5px;font-weight:600;border:1px solid currentColor;border-radius:999px;padding:0 7px;line-height:17px;white-space:nowrap}",
+    ".dga-bigChip{flex:0 0 auto;font-size:10.5px;font-weight:600;color:var(--dga-gold);border:1px solid var(--dga-gold);border-radius:999px;padding:0 7px;line-height:17px;white-space:nowrap}",
     ".dga-guarantee{flex:0 0 auto;font-size:10.5px;font-weight:600;border:1px solid var(--dsw-alias-border-l2);border-radius:999px;padding:0 7px;line-height:17px;color:var(--dsw-alias-label-secondary);white-space:nowrap}",
     ".dga-guaranteeBig{color:var(--dga-gold);border-color:color-mix(in srgb,var(--dga-gold) 55%,transparent);background:color-mix(in srgb,var(--dga-gold) 12%,transparent)}",
     ".dga-lostChip{flex:0 0 auto;font-size:10.5px;font-weight:700;color:var(--dga-red);border:1px solid var(--dga-red);border-radius:999px;padding:0 6px;line-height:17px}",
@@ -2910,8 +2911,8 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
                       className: "dga-guarantee" + (bucket.guarantee.next === "big" ? " dga-guaranteeBig" : ""),
                       title: bucket.guarantee.next === "big"
                         ? "上一颗五星歪了，这一颗必出 UP"
-                        : "下一颗五星仍按 " + bucket.guarantee.odds + " 出 UP",
-                    }, bucket.guarantee.next === "big" ? "下次大保底 · 必出 UP" : "下次小保底 · " + bucket.guarantee.odds)
+                        : bucket.type === "weapon" ? "下一颗五星有 75% 是两把 UP 武器之一，25% 是常驻武器" : "下一颗五星有 50% 是当期 UP 角色，50% 是常驻角色",
+                    }, bucket.guarantee.next === "big" ? "下次大保底 · 必出 UP" : "下次小保底 · UP " + (bucket.type === "weapon" ? 75 : 50) + "%")
                   : null),
               h("div", { className: "dga-sub" },
                 "距硬保底 " + left + " 抽 · 累计 " + bucket.pulls + " 抽 " + bucket.five + " 金" +
@@ -2935,7 +2936,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
             }, bucket.sinceFive + " / 90"));
         })),
         h("p", { className: "dga-hint" },
-          "「已垫」= 这个池子自上一个五星之后又抽了多少次。90 抽为硬保底，74 抽之后进入软保底（概率明显提高）。大小保底是另一回事：角色池五星有 50% 是当期 UP，歪了之后下一颗必出 UP，这颗叫「大保底」；武器池对应 75/25。")),
+          "「已垫」= 这个池子自上一个五星之后又抽了多少次。90 抽为硬保底，74 抽之后进入软保底（概率明显提高）。大小保底是另一回事：角色池五星有 50% 是当期 UP 角色，歪了之后下一颗必出 UP，这颗就叫「大保底」；武器池的这个比例是 75%（五星有 75% 是两把 UP 武器之一）。")),
 
       a.monthly.length
         ? h("div", { className: "dga-block" },
