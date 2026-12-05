@@ -185,7 +185,8 @@ const routePaths = [...routes.keys()]
 // 16 = 原来的 15 条 + 武器图鉴 /weaponCodex
 check('gacha tool mentions big/small pity', readFileSync(new URL('../lib/index.js', import.meta.url), 'utf8').includes('下次大保底'), 'tool text')
 
-check('routes mounted', routePaths.length === 17, routePaths.join(','))
+check('routes mounted', routePaths.length === 18, routePaths.join(','))
+check('local gacha authlink route exists', routePaths.includes('/dsh-genshin-account/gacha/authlink'), routePaths.join(','))
 check('character codex route exists', routePaths.includes('/dsh-genshin-account/characterCodex'), routePaths.join(','))
 check('weapon codex route exists', routePaths.includes('/dsh-genshin-account/weaponCodex'), routePaths.join(','))
 check('no chart asset route', !routePaths.some((p) => p.includes('chartlib') || p.includes('chart.js')), routePaths.join(','))

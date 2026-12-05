@@ -94,17 +94,16 @@ Cookie 只存在本机，`/state` 从不回显（只回 `hasCookie: true/false`�
 | 全部角色、等级、命座、三段天赋、武器名与等级、圣遗物部位与等级 | 养成计算器 `api-takumi.mihoyo.com/.../sync/avatar/detail` | 是 |
 | 圣遗物**主副词条**、角色面板、武器精炼 | 游戏内「角色展柜」→ `profile.microgg.cn/api/uid/<uid>`（国际服回落 `enka.network`） | 否，按 UID 公开 |
 | 深境螺旋 / 幻想真境剧诗 / 幽境危战 / 成就 / 好感 | 展柜 payload 的 `playerInfo` 与 `role_combat` / `hard_challenge` | 否 |
-| 祈愿记录 | `getGachaLog`（需手动粘贴一次链接） | 否，但 authkey 约 24 小时过期 |
+| 祈愿记录 | `getGachaLog`，authkey 从**游戏本机的 webview 缓存**里读取（不经过第三方站点） | 否，但 authkey 约 24 小时过期 |
 
 **展柜是圣遗物副词条唯一的通路**：把角色放进游戏内「角色展柜」并开启「显示详情」，等 5 分钟，再同步。上限 8 个角色，其余角色只有部位、散件名和等级。
 
-祈愿链接这样拿：游戏内打开一次祈愿历史，然后运行
+祈愿记录这样拿：先在游戏里打开一次「祈愿 → 历史记录」（让游戏写入一条新的 authkey），回到插件点**「自动读取游戏缓存」**即可。
 
-```powershell
-iex(irm 'https://www.lelaer.com/cn.ps1')
-```
+原理：游戏打开祈愿历史时会把带 `authkey` 的地址写进自己的 Chromium 缓存
+（`<游戏目录>\YuanShen_Data\webCaches\<版本>\Cache\Cache_Data\data_*`），插件直接读这份缓存、提取链接、请求官方 `getGachaLog` 接口 —— 全程在本机完成，不依赖任何第三方站点。authkey 只用于本次请求，不会写进快照或日志（日志里会被遮成 `authkey=<已隐藏>`）。
 
-把复制到的整段链接粘进抽卡页即可。
+也可以手动粘贴链接：游戏内打开祈愿历史后，把带 `authkey` 的整段地址粘进抽卡页再同步。
 
 ---
 
