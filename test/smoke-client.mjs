@@ -472,8 +472,9 @@ check('wish history explains how to get the link', clientSource.includes('祈愿
 // 0.64 起改为插件自己读游戏缓存，不再依赖第三方脚本
 check('wish history reads the game cache itself', clientSource.includes('自动读取游戏缓存') && clientSource.includes('webCaches'), 'cache guidance missing')
 check('wish history takes a pasted url as fallback', clientSource.includes('用这段链接同步'), 'manual sync button missing')
-check('no devtools instructions for players', !clientSource.includes('F12'), 'F12 guidance still present')
+check('game requirement is stated', clientSource.includes('没装游戏的电脑上无法自动读取'), 'requirement hint missing')
 check('non-standard installs point at the game path setting', clientSource.includes('原神安装目录'), 'game path hint missing')
+check('manual fallback documents how to get the url', clientSource.includes('Copy link address') && clientSource.includes('getGachaLog'), 'manual steps missing')
 check('no third-party script is offered', !clientSource.includes('lelaer'), 'third-party script still present')
 check('wish history breaks down rarities', clientSource.includes('星级分布') && clientSource.includes('dga-ratioBar'), 'rarity bar missing')
 check('wish history charts months and pity', clientSource.includes('dga-monthChart') && clientSource.includes('垫了多少'), 'charts missing')
