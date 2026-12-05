@@ -2792,35 +2792,37 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     var filterState = React.useState("all");
     var fiveFilter = filterState[0], setFiveFilter = filterState[1];
     var manual = h("div", { className: "dga-block" },
-      h("div", { className: "dga-sec" }, "祈愿历史链接"),
+      h("div", { className: "dga-sec" }, "祈愿记录"),
       h("p", { className: "dga-hint", style: { marginTop: 0 } },
-        "推荐点「自动读取」：插件直接读游戏本机的祈愿缓存，不经过任何第三方站点。读之前先在游戏里打开一次「祈愿 → 历史记录」，让游戏写入新的 authkey。也可以把带 authkey 的地址粘进来手动同步，authkey 约 24 小时过期。"),
-      h("textarea", {
-        className: "dga-input dga-textarea",
-        placeholder: "https://public-operation-hk4e.mihoyo.com/gacha_info/api/getGachaLog?...&authkey=...#/log",
-        value: props.url,
-        onChange: function (event) { props.onUrl(event.target.value); },
-      }),
-      h("div", { className: "dga-fileRow", style: { marginTop: 8 } },
+        "点「自动读取游戏缓存」即可：插件直接读游戏本机的祈愿缓存，提取 authkey 后请求官方接口，不经过任何第三方站点。读之前先在游戏里打开一次「祈愿 → 历史记录」。authkey 约 24 小时过期，过期就再打开一次。"),
+      h("div", { className: "dga-fileRow" },
         h("button", {
           className: "dga-btn dga-btn-primary",
           onClick: props.onSync,
           disabled: busy,
         }, busy ? "读取中…" : "自动读取游戏缓存"),
-        h("button", {
-          className: "dga-btn",
-          onClick: props.onSyncManual,
-          disabled: busy || !String(props.url || "").trim(),
-        }, "用这段链接同步"),
-        props.hasSavedUrl
-          ? h("button", { className: "dga-btn", onClick: props.onSync, disabled: busy }, "用上次的链接同步")
-          : null,
-        h("span", { className: "dga-hint" }, props.status || "")));
+        h("span", { className: "dga-hint" }, props.status || "")),
+      h("details", { className: "dga-guide" },
+        h("summary", { className: "dga-guideSummary" }, "手动粘贴链接（一般用不到）"),
+        h("p", { className: "dga-hint", style: { marginTop: 8 } },
+          "只有自动读取失败时才需要这一步。把游戏内 getGachaLog 请求的完整地址粘进来即可。"),
+        h("textarea", {
+          className: "dga-input dga-textarea",
+          placeholder: "https://public-operation-hk4e.mihoyo.com/gacha_info/api/getGachaLog?...&authkey=...#/log",
+          value: props.url,
+          onChange: function (event) { props.onUrl(event.target.value); },
+        }),
+        h("div", { className: "dga-fileRow", style: { marginTop: 8 } },
+          h("button", {
+            className: "dga-btn",
+            onClick: props.onSyncManual,
+            disabled: busy || !String(props.url || "").trim(),
+          }, "用这段链接同步"))));
 
     var guideOpen = !a || !a.total;
     
     var guide = h("details", { className: "dga-guide", open: guideOpen },
-      h("summary", { className: "dga-guideSummary" }, "怎么拿到祈愿记录"),
+      h("summary", { className: "dga-guideSummary" }, "祈愿记录怎么来"),
       h(GuideStep, { n: 1 },
         h("span", null, "游戏内按 ", h("b", null, "ESC"), " → ", h("b", null, "祈愿"), " → ", h("b", null, "历史记录"), "，随便翻几页，让游戏自己写好一条新的 authkey。")),
       h(GuideStep, { n: 2 },
@@ -2828,7 +2830,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
       h("p", { className: "dga-hint" },
         "整个过程在本机完成：插件读游戏自己的 webview 缓存（YuanShen_Data\\webCaches\\<版本>\\Cache\\Cache_Data），提取 authkey 后请求官方接口，不经过任何第三方站点。authkey 只用于这次同步，不会写进快照或日志。"),
       h("p", { className: "dga-hint" },
-        "authkey 约 24 小时过期，过期就回游戏里重新打开一次祈愿历史。如果自动读取一直失败（例如游戏装在非常规路径），也可以在浏览器里按 F12 → 网络，打开祈愿历史后复制 ", h("b", null, "getGachaLog"), " 那条请求的完整地址，粘到下面的输入框手动同步。记录只存在本机，插件不会上传。"));
+        "authkey 约 24 小时过期，过期就回游戏里重新打开一次祈愿历史。如果自动读取一直失败，多半是游戏装在非常规目录：到「设置 → 原神安装目录」填上游戏目录（含 YuanShen_Data 的那一层），插件就会去那里找。记录只存在本机，插件不会上传。"));
     if (!a || !a.total) {
       return h("div", { className: "dga-scroll" },
         h("div", { className: "dga-block" }, guide),
