@@ -2810,9 +2810,9 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
         h("p", { className: "dga-hint", style: { marginTop: 8 } },
           "只有自动读取一直失败时才需要。这条链接长这样：以 ", h("code", null, "https://public-operation-hk4e.mihoyo.com/gacha_info/api/getGachaLog?"), " 开头，带 ", h("b", null, "authkey="), " 和 ", h("b", null, "game_biz=hk4e_cn"), "。"),
         h("p", { className: "dga-hint" },
-          "拿法一：先用别的工具导出过祈愿链接，直接粘过来。"),
+          "这条链接只存在于游戏的会话里，游戏内的祈愿页面没有地址栏，所以正常情况没法也不需要手动去拿——上面的「自动读取」就是替你去读它。"),
         h("p", { className: "dga-hint" },
-          "拿法二（会用到浏览器开发者工具）：在游戏里打开「祈愿 → 历史记录」后，用 Edge/Chrome 打开同一地址并按 F12 → Network（网络），刷新一次，找到 ", h("b", null, "getGachaLog"), " 那条请求，右键「Copy → Copy link address」，再粘到下面。"),
+          "只有你已经从别的工具或别的电脑拿到一条现成的 ", h("b", null, "getGachaLog"), " 链接时，才需要粘到这里。"),
         h("textarea", {
           className: "dga-input dga-textarea",
           placeholder: "https://public-operation-hk4e.mihoyo.com/gacha_info/api/getGachaLog?...&authkey=...#/log",
