@@ -2794,6 +2794,11 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     var busy = props.busy;
     var filterState = React.useState("all");
     var fiveFilter = filterState[0], setFiveFilter = filterState[1];
+    var manualOpenState = React.useState(Boolean(props.url));
+    var manualOpen = manualOpenState[0], setManualOpen = manualOpenState[1];
+    React.useEffect(function () {
+      if (props.url) setManualOpen(true);
+    }, [props.url]);
     var manual = h("div", { className: "dga-block" },
       h("div", { className: "dga-sec" }, "祈愿记录"),
       h("p", { className: "dga-hint", style: { marginTop: 0 } },
@@ -2805,7 +2810,11 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
           disabled: busy,
         }, busy ? "读取中…" : "自动读取游戏缓存"),
         h("span", { className: "dga-hint" }, props.status || "")),
-      h("details", { className: "dga-guide dga-guideInner" },
+      h("details", {
+        className: "dga-guide dga-guideInner",
+        open: manualOpen,
+        onToggle: function (event) { setManualOpen(event.currentTarget.open); },
+      },
         h("summary", { className: "dga-guideSummary" }, "手动粘贴链接（兜底）"),
         h("p", { className: "dga-hint", style: { marginTop: 8 } },
           "只有自动读取一直失败时才需要。这条链接长这样：以 ", h("code", null, "https://public-operation-hk4e.mihoyo.com/gacha_info/api/getGachaLog?"), " 开头，带 ", h("b", null, "authkey="), " 和 ", h("b", null, "game_biz=hk4e_cn"), "。"),
@@ -2819,6 +2828,10 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
           value: props.url,
           onChange: function (event) { props.onUrl(event.target.value); },
         }),
+        props.url
+          ? h("p", { className: "dga-hint" },
+              "这条链接里带着 authkey，等同于一次性的登录凭据：只在本机使用，不会写进配置或快照；要发给别人或别的机器时请自行判断。")
+          : null,
         h("div", { className: "dga-fileRow", style: { marginTop: 8 } },
           h("button", {
             className: "dga-btn",
@@ -4157,7 +4170,14 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
         .then(function (data) {
           if (data && data.analysis) setGacha(data.analysis);
           if (!data || data.ok === false) throw new Error((data && data.error) || "同步失败");
-          setGachaStatus("新增 " + (data.added || 0) + " 条，共 " + (data.total || 0) + " 条");
+          // 自动读取时把本次实际用到的链接回填到输入框，方便复制到别的机器；
+          // 它只存在页面状态里，不会写进配置。
+          var filled = false;
+          if (!urlOverride && data.auth && data.auth.url) {
+            setGachaUrl(data.auth.url);
+            filled = true;
+          }
+          setGachaStatus("新增 " + (data.added || 0) + " 条，共 " + (data.total || 0) + " 条" + (filled ? " · 已填入下方链接" : ""));
         })
         .catch(function (failure) {
           setGachaStatus(String(failure && failure.message ? failure.message : failure));

@@ -474,6 +474,8 @@ check('wish history reads the game cache itself', clientSource.includes('自动�
 check('wish history takes a pasted url as fallback', clientSource.includes('用这段链接同步'), 'manual sync button missing')
 check('game requirement is stated', clientSource.includes('没装游戏的电脑上无法自动读取'), 'requirement hint missing')
 check('non-standard installs point at the game path setting', clientSource.includes('原神安装目录'), 'game path hint missing')
+check('auto read backfills the url into the input', clientSource.includes('setGachaUrl(data.auth.url)'), 'no backfill')
+check('filled url is flagged as a credential', clientSource.includes('等同于一次性的登录凭据'), 'no credential note')
 check('manual fallback explains the url only comes from the game session', clientSource.includes('这条链接只存在于游戏的会话里') && clientSource.includes('getGachaLog'), 'manual note missing')
 check('no devtools chores for players', !clientSource.includes('F12') && !clientSource.includes('Copy link address'), 'devtools steps still present')
 check('no third-party script is offered', !clientSource.includes('lelaer'), 'third-party script still present')

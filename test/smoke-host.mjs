@@ -183,6 +183,8 @@ check('weapons ok', weaponsResult.value.ok === true, JSON.stringify(weaponsResul
 // --- http routes -----------------------------------------------------------
 const routePaths = [...routes.keys()]
 // 16 = 原来的 15 条 + 武器图鉴 /weaponCodex
+check('sync returns the link it used for backfill', readFileSync(new URL('../lib/index.js', import.meta.url), 'utf8').includes('auth: cacheSavedAt ?'), 'no auth payload')
+
 check('gacha tool mentions big/small pity', readFileSync(new URL('../lib/index.js', import.meta.url), 'utf8').includes('下次大保底'), 'tool text')
 
 check('routes mounted', routePaths.length === 18, routePaths.join(','))
