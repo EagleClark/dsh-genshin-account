@@ -273,7 +273,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     ".dga-input{width:100%;box-sizing:border-box;font:inherit;font-size:13px;background:var(--dsw-alias-bg-layer-3);border:1px solid var(--dsw-alias-border-l2);color:var(--dsw-alias-label-primary);border-radius:8px;padding:7px 10px}",
     ".dga-input:focus{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}",
     ".dga-textarea{min-height:64px;resize:vertical;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.5}",
-    ".dga-hint{color:var(--dsw-alias-label-tertiary);font-size:12px;line-height:1.6;margin:5px 0 0}",
+    ".dga-hint{color:var(--dsw-alias-label-tertiary);font-size:12px;line-height:1.65;margin:9px 0 0}",
     ".dga-steps{margin:8px 0 0;padding-left:20px;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.9}",
     ".dga-steps li{margin:0}",
     ".dga-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:18px 0 8px;padding-top:14px;border-top:1px solid var(--dsw-alias-border-l2)}",
@@ -2830,7 +2830,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     }
 
     var manual = h("div", { className: "dga-block" },
-      h("div", { className: "dga-actionRow", style: { marginTop: 0 } },
+      h("div", { className: "dga-actionRow", style: { margin: "2px 0 16px" } },
         h("button", {
           className: "dga-btn dga-btn-primary",
           onClick: props.onSync,
