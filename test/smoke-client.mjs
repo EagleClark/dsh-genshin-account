@@ -491,6 +491,8 @@ check('wish history explains how to get the link', clientSource.includes('祈愿
 // 0.64 起改为插件自己读游戏缓存，不再依赖第三方脚本
 check('wish history reads the game cache itself', clientSource.includes('自动读取游戏缓存') && clientSource.includes('webCaches'), 'cache guidance missing')
 check('wish history takes a pasted url as fallback', clientSource.includes('用这段链接同步'), 'manual sync button missing')
+check('gacha page can reset the game cache', clientSource.includes('重置游戏祈愿缓存') && clientSource.includes('resetGameCache'), 'reset control missing')
+check('stale keys are explained as a reused link', clientSource.includes('游戏复用了过期 authkey'), 'reuse explanation missing')
 check('game requirement is stated', clientSource.includes('没装游戏的电脑上无法自动读取'), 'requirement hint missing')
 check('non-standard installs point at the game path setting', clientSource.includes('原神安装目录'), 'game path hint missing')
 check('auto read backfills the url into the input', clientSource.includes('setGachaUrl(data.auth.url)'), 'no backfill')

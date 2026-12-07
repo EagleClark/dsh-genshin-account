@@ -281,6 +281,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     ".dga-adv{border:1px dashed var(--dsw-alias-border-l2);border-radius:10px;padding:12px 14px;margin-bottom:16px}",
     ".dga-adv summary{cursor:pointer;color:var(--dsw-alias-label-secondary);font-size:12.5px}",
     ".dga-fileRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}",
+    ".dga-divider{border:0;border-top:1px solid var(--dga-line);margin:12px 0 10px}",
     ".dga-actionRow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0 4px}",
     ".dga-guideInner{padding:10px 12px;margin:12px 0 0}",
     ".dga-guideInner .dga-fileRow{margin-top:4px}",
@@ -2825,6 +2826,28 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     React.useEffect(function () {
       if (props.url) setManualOpen(true);
     }, [props.url]);
+    var resetState = React.useState("");
+    var resetNote = resetState[0], setResetNote = resetState[1];
+    /** 游戏复用旧链接时，清掉 webview 缓存逼它重新签发 authkey。 */
+    function resetGameCache() {
+      if (typeof window.confirm === "function" &&
+          !window.confirm("先完全退出原神（含后台进程），否则缓存文件被占用会失败。\n清空游戏 webview 缓存后，需要回游戏重新打开一次「祈愿 → 历史记录」。继续？")) {
+        return;
+      }
+      setResetNote("正在清理…");
+      postJson("/gacha/reset-cache")
+        .then(function (data) {
+          if (!data || data.ok === false) throw new Error((data && data.error) || "清理失败");
+          setResetNote(
+            data.removed
+              ? "已清理 " + data.removed + " 个缓存文件。现在回游戏打开一次「祈愿 → 历史记录」，再点上面的自动读取。"
+              : "没有找到可清理的缓存文件（可能游戏目录不对，或缓存已经在游戏运行时被重写）。");
+        })
+        .catch(function (failure) {
+          setResetNote("清理失败：" + String(failure && failure.message ? failure.message : failure));
+        });
+    }
+
     var manual = h("div", { className: "dga-block" },
       h("div", { className: "dga-sec" }, "祈愿记录"),
       h("p", { className: "dga-hint", style: { marginTop: 0 } },
@@ -2863,7 +2886,13 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
             className: "dga-btn",
             onClick: props.onSyncManual,
             disabled: busy || !String(props.url || "").trim(),
-          }, "用这段链接同步"))));
+          }, "用这段链接同步")),
+        h("hr", { className: "dga-divider" }),
+        h("p", { className: "dga-hint" },
+          "自动读取一直拿到很旧的链接时（游戏复用了过期 authkey），可以清掉游戏的 webview 缓存让它重新签发：先", h("b", null, "完全退出原神"), "，再点下面的按钮，然后回游戏打开一次「祈愿 → 历史记录」。"),
+        h("div", { className: "dga-fileRow", style: { marginTop: 4 } },
+          h("button", { className: "dga-btn", onClick: resetGameCache }, "重置游戏祈愿缓存")),
+        resetNote ? h("p", { className: "dga-hint" }, resetNote) : null));
 
     var guideOpen = !a || !a.total;
     
