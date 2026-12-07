@@ -2,6 +2,7 @@
  * Wish-history analytics test — pure data in, numbers out:
  *   node test/smoke-gacha.mjs
  */
+import { readFileSync } from 'node:fs'
 import { analyze, bannerLabel, BANNERS, fiveTierOf, isStandardFive } from '../lib/sources/miyoushe-gacha.js'
 
 const fails = []
@@ -77,6 +78,8 @@ check('大保底计数', charPool.guarantee.lost === 1 && charPool.guarantee.big
 check('武器池 75/25', weaponPool.guarantee.odds === '75/25', JSON.stringify(weaponPool.guarantee))
 check('常驻池没有大小保底', stdPool.guarantee.applies === false, JSON.stringify(stdPool.guarantee))
 check('池子状态回到小保底', charPool.guarantee.next === 'small', JSON.stringify(charPool.guarantee))
+
+check('rate limit backoff exists', readFileSync(new URL('../lib/sources/miyoushe-gacha.js', import.meta.url), 'utf8').includes('THROTTLE_BACKOFF'), 'no backoff')
 
 check('empty records analyse to zeros', analyze({ items: [] }).total === 0)
 check('no 5★ means no average', analyze({ items: [{ id: '1', gacha_type: '301', rank_type: '3', time: '2026-01-01 00:00:00' }] }).averageFive === null)

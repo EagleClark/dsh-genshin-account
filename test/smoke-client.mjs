@@ -468,6 +468,10 @@ check('artifact cards replace the table', clientSource.includes('dga-artiGrid') 
 check('cards colour the crit rolls', clientSource.includes('dga-artiSubCrit'), 'no crit highlight')
 check('showcase characters sort first', clientSource.includes('byShowcase'), 'no showcase priority in the sort')
 check('showcase rows carry a badge', clientSource.includes('dga-showcaseTag'), 'no showcase badge')
+check('settings expose the game path field', clientSource.includes('dga-game-path') && clientSource.includes('原神安装目录'), 'game path field missing')
+check('qr login picks the bound uid automatically', clientSource.includes('finishQrLogin(poll.cookie, poll.roles)') && clientSource.includes('已自动识别 UID'), 'qr uid autofill missing')
+check('throttled sync tells the user to retry later', clientSource.includes('米游社限流，剩余记录等几分钟再点一次'), 'throttle note missing')
+
 check('wish history explains how to get the link', clientSource.includes('祈愿记录怎么来') && clientSource.includes('authkey'), 'guide missing')
 // 0.64 起改为插件自己读游戏缓存，不再依赖第三方脚本
 check('wish history reads the game cache itself', clientSource.includes('自动读取游戏缓存') && clientSource.includes('webCaches'), 'cache guidance missing')

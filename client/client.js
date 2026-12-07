@@ -727,6 +727,21 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
       h("p", { className: "dga-hint" },
         "用手机米游社 App 扫码并在手机上确认。会话由这次扫码签发、只存在本机：插件不接触你的密码，也不需要你复制 Cookie。"));
 
+    var gameCard = h("section", { className: "dga-card dga-setCard" },
+      h("div", { className: "dga-sec" }, "祈愿记录（可选）"),
+      h("p", { className: "dga-hint", style: { marginTop: 0 } },
+        "抽卡页默认会自动在常见安装位置找游戏缓存。如果游戏装在非常规目录、自动读取一直失败，把安装目录填在这里。"),
+      h("label", { className: "dga-label", htmlFor: "dga-game-path" }, "原神安装目录"),
+      h("input", {
+        id: "dga-game-path",
+        className: "dga-input",
+        type: "text",
+        placeholder: "例如 D:\\miHoYo Launcher\\games\\Genshin Impact Game",
+        value: draft.gamePath,
+        onChange: function (event) { props.setField("gamePath", event.target.value.trim()); },
+      }),
+      h("p", { className: "dga-hint" },
+        "填游戏根目录、YuanShen_Data，或直接填 webCaches 都可以；留空则继续自动探测。"));
     var showcaseCard = h("section", { className: "dga-card dga-setCard" },
       h("div", { className: "dga-sec" }, "圣遗物副词条"),
       h("p", { className: "dga-hint", style: { marginTop: 0 } },
@@ -739,6 +754,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
       h("div", { className: "dga-wizard" },
         accountCard,
         loginCard,
+        gameCard,
         showcaseCard,
 
         h("div", { className: "dga-actions" },
@@ -4177,7 +4193,11 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
             setGachaUrl(data.auth.url);
             filled = true;
           }
-          setGachaStatus("新增 " + (data.added || 0) + " 条，共 " + (data.total || 0) + " 条" + (filled ? " · 已填入下方链接" : ""));
+          setGachaStatus(
+            "新增 " + (data.added || 0) + " 条，共 " + (data.total || 0) + " 条" +
+              (data.throttled ? " · 米游社限流，剩余记录等几分钟再点一次" : "") +
+              (filled ? " · 已填入下方链接" : ""),
+          );
         })
         .catch(function (failure) {
           setGachaStatus(String(failure && failure.message ? failure.message : failure));
@@ -4290,6 +4310,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
       if (draft.miyousheServer) fields.miyousheServer = draft.miyousheServer;
       if (draft.miyousheAppVersion) fields.miyousheAppVersion = draft.miyousheAppVersion;
       if (draft.miyousheDsSalt) fields.miyousheDsSalt = draft.miyousheDsSalt;
+  fields.gamePath = draft.gamePath || "";
       // Never overwrite a stored cookie with an empty draft.
       if (draft.miyousheCookie) fields.miyousheCookie = draft.miyousheCookie;
       return fields;
@@ -4388,7 +4409,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
                   stopQrPolling();
                   setQrStatus("登录成功，正在写入会话并同步…");
                   setQr(null);
-                  return finishQrLogin(poll.cookie);
+                  return finishQrLogin(poll.cookie, poll.roles);
                 }
                 if (poll.status === "Scanned") setQrStatus("已扫描，请在手机上点「确认登录」");
                 else if (poll.status === "Expired") {
@@ -4417,9 +4438,18 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
       setQrStatus("");
     }
 
-    function finishQrLogin(cookie) {
+    function finishQrLogin(cookie, roles) {
       setBusy(true);
-      persist({ miyousheCookie: cookie })
+      // 登录只拿到米游社账号，游戏 UID 要单独查；host 已经顺手查好了绑定角色。
+      var list = Array.isArray(roles) ? roles : [];
+      var preferred =
+        list.find(function (role) { return role && role.uid === draft.miyousheUid; }) || list[0] || null;
+      var fields = { miyousheCookie: cookie };
+      if (preferred) {
+        fields.miyousheUid = preferred.uid;
+        fields.miyousheServer = preferred.region || serverOfUid(preferred.uid);
+      }
+      persist(fields)
         .then(function (accepted) {
           if (accepted === false) {
             throw new Error(
@@ -4438,7 +4468,11 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
           }
           setSummary(data);
           setDraft(draftFrom((data.state && data.state.config) || {}));
-          showMessage("扫码登录成功，已同步 " + data.characters.length + " 个角色");
+          showMessage(
+        "扫码登录成功" +
+          (preferred ? "（已自动识别 UID " + preferred.uid + "）" : "（没查到绑定角色，请手动填 UID）") +
+          "，已同步 " + data.characters.length + " 个角色",
+      );
           panelTabMemory = "overview"; setTab("overview");
         })
         .catch(function (failure) {
