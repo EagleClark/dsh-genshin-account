@@ -692,30 +692,31 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     // Each concern gets its own card: the account, the login, the showcase sync.
     // A flat list of labels on the page background read as an unfinished form.
     var accountCard = h("section", { className: "dga-card dga-setCard" },
-      h("div", { className: "dga-sec" }, "账号（可选）"),
-      h("p", { className: "dga-hint", style: { marginTop: 0 } },
-        draft.hasCookie
-          ? "已登录：UID 与区服由扫码结果自动识别，这里一般不用改。"
-          : "这里不用先填。扫码登录成功后，插件会自动读出这个账号绑定的 UID 与区服；扫码本身失败的话重试扫码就行，填 UID 也帮不上忙。"),
-      draft.hasCookie && !draft.miyousheUid
-        ? h("div", { className: "dga-setRow", style: { marginTop: 4 } },
-            h("button", { className: "dga-btn", onClick: props.onDetectUid, disabled: props.busy || props.uidBusy },
-              props.uidBusy ? "识别中…" : "重新识别 UID"),
-            h("span", { className: "dga-hint" }, "扫码成功但没读到角色时，点这里再查一次"))
-        : null,
-      h("label", { className: "dga-label", htmlFor: "dga-uid" }, "国服 UID"),
-      h("input", {
-        id: "dga-uid",
-        className: "dga-input",
-        type: "text",
-        inputMode: "numeric",
-        placeholder: draft.hasCookie ? "扫码后自动识别" : "可留空，扫码后自动识别",
-        value: draft.miyousheUid,
-        onChange: function (event) { props.setMiyousheUid(event.target.value.trim()); },
-      }),
-      h("p", { className: "dga-hint" },
-        "区服按首位数字判断：1/2 开头天空岛，5 开头世界树。" +
-        (draft.miyousheServer ? " 当前：" + draft.miyousheServer : "")));
+      h("div", { className: "dga-sec" }, "登录状态"),
+      draft.hasCookie
+        ? h("div", { className: "dga-setRow" },
+            h("span", { className: "dga-status dga-statusOn" }, "已登录"),
+            h("span", { className: "dga-hint", style: { margin: 0 } },
+              draft.miyousheUid
+                ? "UID " + draft.miyousheUid + (draft.miyousheServer ? " · " + draft.miyousheServer : "")
+                : "还没有读到 UID"),
+            !draft.miyousheUid
+              ? h("button", { className: "dga-btn", onClick: props.onDetectUid, disabled: props.busy || props.uidBusy },
+                  props.uidBusy ? "识别中…" : "重新识别 UID")
+              : null)
+        : h("p", { className: "dga-hint", style: { marginTop: 0 } },
+            "扫码登录成功后，这里会显示自动识别到的 UID 与区服，不需要手动填写。"),
+      draft.hasCookie && props.roles && props.roles.length > 1
+        ? h("div", { className: "dga-setRow", style: { marginTop: 8 } },
+            h("span", { className: "dga-hint", style: { margin: 0 } }, "该账号绑定 " + props.roles.length + " 个角色："),
+            props.roles.map(function (role) {
+              return h("button", {
+                key: role.uid,
+                className: "dga-btn" + (role.uid === draft.miyousheUid ? " dga-btn-primary" : ""),
+                onClick: function () { props.onPickRole(role); },
+              }, (role.nickname || "角色") + " · " + role.uid);
+            }))
+        : null);
 
     var loginCard = h("section", { className: "dga-card dga-setCard" },
       h("div", { className: "dga-sec" }, "扫码登录"),
@@ -3940,6 +3941,8 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
       setTab(intent.tab);
     };
 
+    var rolesState = React.useState([]);
+    var detectedRoles = rolesState[0], setDetectedRoles = rolesState[1];
     var uidBusyState = React.useState(false);
     var uidBusy = uidBusyState[0], setUidBusy = uidBusyState[1];
     var summaryState = React.useState(null);
@@ -4254,8 +4257,13 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
               setSelectedName("");
               setDetailOpen(false);
             }
-            if (reason) showMessage(reason, true);
-            offerVerification(reason);
+            if (state && state.configured === false) {
+              // 没登录属于"还没开始"，不是错误：别把接口层的 Cookie 术语丢给用户
+              showMessage("还没有登录米游社，到「设置」里扫码登录就能开始。");
+            } else if (reason) {
+              showMessage(reason, true);
+              offerVerification(reason);
+            }
             return;
           }
           accountUid = (data.state && data.state.uid) || (data.overview && data.overview.uid) || accountUid;
@@ -4400,7 +4408,9 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
         .then(function (data) {
           if (!data || data.ok === false) throw new Error((data && data.error) || "清理本地数据失败");
           // UID 也一起清：留着会让"未登录"状态下还显示上一个账号
-          return persist({ miyousheCookie: "", miyousheUid: "", miyousheServer: "", gachaUrl: "" });
+          // 注意：miyousheServer 只接受 cn_gf01 / cn_qd01，写空串会让整次写入被拒，
+          // 于是 Cookie 清了、UID 却留下。这里只清 Cookie / UID / 祈愿链接。
+          return persist({ miyousheCookie: "", miyousheUid: "", gachaUrl: "" });
         })
         .then(function (accepted) {
           if (accepted === false) throw new Error("配置写入被拒绝（revision 冲突或字段校验失败）");
@@ -4436,6 +4446,18 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
         .then(function () { setBusy(false); });
     }
 
+    /** 账号绑定了多个原神角色时，点一下切换（不需要手填 UID）。 */
+    function pickRole(role) {
+      if (!role) return;
+      draftEditRef.current += 1;
+      setDraft(function (previous) {
+        var next = Object.assign({}, previous);
+        next.miyousheUid = role.uid;
+        next.miyousheServer = role.region || serverOfUid(role.uid);
+        return next;
+      });
+    }
+
     /** 已登录但没读到 UID 时，再查一次账号绑定的角色。 */
     function detectUid() {
       setUidBusy(true);
@@ -4443,6 +4465,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
         .then(function (data) {
           if (!data || data.ok === false) throw new Error((data && data.error) || "没查到绑定角色");
           var list = data.roles || [];
+          setDetectedRoles(list);
           var preferred =
             list.find(function (role) { return role && role.uid === draft.miyousheUid; }) || list[0] || null;
           if (!preferred) throw new Error("没查到绑定角色");
@@ -4471,7 +4494,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
         return "还没有登录米游社：先点「生成二维码」扫码，UID 会自动识别。";
       }
       if (!/^\d{5,12}$/.test(String(draft.miyousheUid || "").trim())) {
-        return "已登录但还没拿到 UID：点「重新识别 UID」再查一次；仍不行就手动填游戏 UID。";
+        return "已登录但还没拿到 UID：点「重新识别 UID」再查一次。";
       }
       return "";
     }
@@ -4573,6 +4596,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
       setBusy(true);
       // 登录只拿到米游社账号，游戏 UID 要单独查；host 已经顺手查好了绑定角色。
       var list = Array.isArray(roles) ? roles : [];
+      setDetectedRoles(list);
       var preferred =
         list.find(function (role) { return role && role.uid === draft.miyousheUid; }) || list[0] || null;
       var fields = { miyousheCookie: cookie };
@@ -4812,6 +4836,8 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
         setSource: function (id) { setField("source", id); },
         onDetectUid: detectUid,
         uidBusy: uidBusy,
+        roles: detectedRoles,
+        onPickRole: pickRole,
         setMiyousheUid: function (value) {
           draftEditRef.current += 1;
           setDraft(function (previous) {
