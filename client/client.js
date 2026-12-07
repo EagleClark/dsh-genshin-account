@@ -691,33 +691,6 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
 
     // Each concern gets its own card: the account, the login, the showcase sync.
     // A flat list of labels on the page background read as an unfinished form.
-    var accountCard = h("section", { className: "dga-card dga-setCard" },
-      h("div", { className: "dga-sec" }, "登录状态"),
-      draft.hasCookie
-        ? h("div", { className: "dga-setRow" },
-            h("span", { className: "dga-status dga-statusOn" }, "已登录"),
-            h("span", { className: "dga-hint", style: { margin: 0 } },
-              draft.miyousheUid
-                ? "UID " + draft.miyousheUid + (draft.miyousheServer ? " · " + draft.miyousheServer : "")
-                : "还没有读到 UID"),
-            !draft.miyousheUid
-              ? h("button", { className: "dga-btn", onClick: props.onDetectUid, disabled: props.busy || props.uidBusy },
-                  props.uidBusy ? "识别中…" : "重新识别 UID")
-              : null)
-        : h("p", { className: "dga-hint", style: { marginTop: 0 } },
-            "扫码登录成功后，这里会显示自动识别到的 UID 与区服，不需要手动填写。"),
-      draft.hasCookie && props.roles && props.roles.length > 1
-        ? h("div", { className: "dga-setRow", style: { marginTop: 8 } },
-            h("span", { className: "dga-hint", style: { margin: 0 } }, "该账号绑定 " + props.roles.length + " 个角色："),
-            props.roles.map(function (role) {
-              return h("button", {
-                key: role.uid,
-                className: "dga-btn" + (role.uid === draft.miyousheUid ? " dga-btn-primary" : ""),
-                onClick: function () { props.onPickRole(role); },
-              }, (role.nickname || "角色") + " · " + role.uid);
-            }))
-        : null);
-
     var loginCard = h("section", { className: "dga-card dga-setCard" },
       h("div", { className: "dga-sec" }, "扫码登录"),
       h("div", { className: "dga-setRow" },
@@ -730,7 +703,11 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
           ? h("button", { className: "dga-btn", onClick: props.onCancelQr, disabled: props.qrBusy }, "取消")
           : null,
         h("span", { className: "dga-status" + (draft.hasCookie ? " dga-statusOn" : "") },
-          draft.hasCookie ? (draft.miyousheUid ? "已登录 · UID " + draft.miyousheUid : "已登录") : "未登录"),
+          draft.hasCookie
+            ? (draft.miyousheUid
+                ? "已登录 · UID " + draft.miyousheUid + (draft.miyousheServer ? " · " + draft.miyousheServer : "")
+                : "已登录")
+            : "未登录"),
         draft.hasCookie
           ? h("button", { className: "dga-btn", onClick: props.onLogout, disabled: props.busy || props.refreshing }, "退出登录")
           : null),
@@ -739,7 +716,27 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
         : null,
       props.qrStatus ? h("p", { className: "dga-hint" }, props.qrStatus) : null,
       h("p", { className: "dga-hint" },
-        "用手机米游社 App 扫码并在手机上确认。会话由这次扫码签发、只存在本机：插件不接触你的密码，也不需要你复制 Cookie。"));
+        "用手机米游社 App 扫码并在手机上确认。会话由这次扫码签发、只存在本机：插件不接触你的密码，也不需要你复制 Cookie。"),
+      !draft.hasCookie
+        ? h("p", { className: "dga-hint" }, "扫码成功后，这里会显示自动识别到的 UID 与区服。")
+        : null,
+      draft.hasCookie && !draft.miyousheUid
+        ? h("div", { className: "dga-setRow", style: { marginTop: 8 } },
+            h("span", { className: "dga-hint", style: { margin: 0 } }, "还没有读到 UID"),
+            h("button", { className: "dga-btn", onClick: props.onDetectUid, disabled: props.busy || props.uidBusy },
+              props.uidBusy ? "识别中…" : "重新识别 UID"))
+        : null,
+      draft.hasCookie && props.roles && props.roles.length > 1
+        ? h("div", { className: "dga-setRow", style: { marginTop: 8 } },
+            h("span", { className: "dga-hint", style: { margin: 0 } }, "该账号绑定 " + props.roles.length + " 个角色："),
+            props.roles.map(function (role) {
+              return h("button", {
+                key: role.uid,
+                className: "dga-btn" + (role.uid === draft.miyousheUid ? " dga-btn-primary" : ""),
+                onClick: function () { props.onPickRole(role); },
+              }, (role.nickname || "角色") + " · " + role.uid);
+            }))
+        : null);
 
     var gameCard = h("section", { className: "dga-card dga-setCard" },
       h("div", { className: "dga-sec" }, "祈愿记录（可选）"),
@@ -767,7 +764,6 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     return h("div", { className: "dga-scroll" },
       h("div", { className: "dga-wizard" },
         loginCard,
-        accountCard,
         gameCard,
         showcaseCard,
 
