@@ -692,19 +692,23 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     // Each concern gets its own card: the account, the login, the showcase sync.
     // A flat list of labels on the page background read as an unfinished form.
     var accountCard = h("section", { className: "dga-card dga-setCard" },
-      h("div", { className: "dga-sec" }, "账号"),
+      h("div", { className: "dga-sec" }, "账号（可选）"),
+      h("p", { className: "dga-hint", style: { marginTop: 0 } },
+        draft.hasCookie
+          ? "已扫码登录：UID 会由插件自动识别并填在这里，一般不用手动改。"
+          : "不用先填 UID：点上面的「生成二维码」扫码后，插件会自动识别账号绑定的 UID 和区服。只有自动识别失败时才需要手动填。"),
       h("label", { className: "dga-label", htmlFor: "dga-uid" }, "国服 UID"),
       h("input", {
         id: "dga-uid",
         className: "dga-input",
         type: "text",
         inputMode: "numeric",
-        placeholder: "例如 123456789",
+        placeholder: draft.hasCookie ? "扫码后自动识别" : "可留空，扫码后自动识别",
         value: draft.miyousheUid,
         onChange: function (event) { props.setMiyousheUid(event.target.value.trim()); },
       }),
       h("p", { className: "dga-hint" },
-        "填游戏里的 UID。区服自动判断：1/2 开头天空岛，5 开头世界树。" +
+        "区服按首位数字判断：1/2 开头天空岛，5 开头世界树。" +
         (draft.miyousheServer ? " 当前：" + draft.miyousheServer : "")));
 
     var loginCard = h("section", { className: "dga-card dga-setCard" },
@@ -719,7 +723,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
           ? h("button", { className: "dga-btn", onClick: props.onCancelQr, disabled: props.qrBusy }, "取消")
           : null,
         h("span", { className: "dga-status" + (draft.hasCookie ? " dga-statusOn" : "") },
-          draft.hasCookie ? "已登录" : "未登录"),
+          draft.hasCookie ? (draft.miyousheUid ? "已登录 · UID " + draft.miyousheUid : "已登录") : "未登录"),
         draft.hasCookie
           ? h("button", { className: "dga-btn", onClick: props.onLogout, disabled: props.busy || props.refreshing }, "退出登录")
           : null),
@@ -755,8 +759,8 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
 
     return h("div", { className: "dga-scroll" },
       h("div", { className: "dga-wizard" },
-        accountCard,
         loginCard,
+        accountCard,
         gameCard,
         showcaseCard,
 
@@ -4334,6 +4338,11 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
         showMessage(notWritableMessage(), true);
         return;
       }
+      var missing = missingAccountHint();
+      if (missing) {
+        showMessage(missing, true);
+        return;
+      }
       setBusy(true);
       showMessage("保存中…");
       persist(fieldsFromDraft())
@@ -4419,9 +4428,26 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
         .then(function () { setBusy(false); });
     }
 
+    /** 保存或同步之前先检查账号信息，缺什么直接说清楚怎么补。 */
+    function missingAccountHint() {
+      var cookie = String(draft.miyousheCookie || "").trim();
+      if (!draft.hasCookie && !cookie) {
+        return "还没有登录米游社：先点「生成二维码」扫码，UID 会自动识别。";
+      }
+      if (!/^\d{5,12}$/.test(String(draft.miyousheUid || "").trim())) {
+        return "还没有 UID：扫码登录会自动识别；也可以在上面「账号（可选）」里手动填写。";
+      }
+      return "";
+    }
+
     function saveOnly() {
       if (!writable) {
         showMessage(notWritableMessage(), true);
+        return;
+      }
+      var missing = missingAccountHint();
+      if (missing) {
+        showMessage(missing, true);
         return;
       }
       setBusy(true);
