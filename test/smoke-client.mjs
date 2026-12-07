@@ -261,7 +261,7 @@ walk(pageTree, (node) => {
 })
 const pageText = textOf(pageTree)
 
-check('settings pane has the UID field', inputs.length >= 1, String(inputs.length))
+check('uid is not an input anymore', !inputs.some((input) => input.props && input.props.id === 'dga-uid'), 'uid input came back')
 check('settings pane explains the UID', pageText.includes('UID'), pageText.slice(0, 200))
 check('settings pane has the QR button', buttons.some((label) => label.includes('生成二维码')), buttons.join(' / '))
 // The slider does render (bind + appendTo), so the entry must stay reachable.
@@ -483,7 +483,7 @@ check('can re-detect the uid after login', clientSource.includes('重新识别 U
 check('settings has a single login card', /\n\s*loginCard,/.test(clientSource) && !clientSource.includes('var accountCard'), 'login card structure changed')
 check('save checks explain what is missing', clientSource.includes('还没有登录米游社') && clientSource.includes('已登录但还没拿到 UID'), 'pre-check missing')
 check('settings can log out of the miyoushe session', clientSource.includes('退出登录') && clientSource.includes('onLogout: logout'), 'logout missing')
-check('settings expose the game path field', clientSource.includes('dga-game-path') && clientSource.includes('原神安装目录'), 'game path field missing')
+check('game path lives in the gacha guide', clientSource.includes('onSaveGamePath') && !clientSource.includes('dga-game-path'), 'game path placement changed')
 check('qr login picks the bound uid automatically', clientSource.includes('finishQrLogin(poll.cookie, poll.roles)') && clientSource.includes('已自动识别 UID'), 'qr uid autofill missing')
 check('throttled sync tells the user to retry later', clientSource.includes('米游社限流，剩余记录等几分钟再点一次'), 'throttle note missing')
 

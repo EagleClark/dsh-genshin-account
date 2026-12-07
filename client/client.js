@@ -739,21 +739,6 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
             }))
         : null);
 
-    var gameCard = h("section", { className: "dga-card dga-setCard" },
-      h("div", { className: "dga-sec" }, "祈愿记录（可选）"),
-      h("p", { className: "dga-hint", style: { marginTop: 0 } },
-        "抽卡页默认会自动在常见安装位置找游戏缓存。如果游戏装在非常规目录、自动读取一直失败，把安装目录填在这里。"),
-      h("label", { className: "dga-label", htmlFor: "dga-game-path" }, "原神安装目录"),
-      h("input", {
-        id: "dga-game-path",
-        className: "dga-input",
-        type: "text",
-        placeholder: "例如 D:\\miHoYo Launcher\\games\\Genshin Impact Game",
-        value: draft.gamePath,
-        onChange: function (event) { props.setField("gamePath", event.target.value.trim()); },
-      }),
-      h("p", { className: "dga-hint" },
-        "填游戏根目录、YuanShen_Data，或直接填 webCaches 都可以；留空则继续自动探测。"));
     var showcaseCard = h("section", { className: "dga-card dga-setCard" },
       h("div", { className: "dga-sec" }, "圣遗物副词条"),
       h("p", { className: "dga-hint", style: { marginTop: 0 } },
@@ -765,7 +750,6 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     return h("div", { className: "dga-scroll" },
       h("div", { className: "dga-wizard" },
         loginCard,
-        gameCard,
         showcaseCard,
 
         h("div", { className: "dga-actions" },
@@ -2871,7 +2855,19 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
         h("p", { className: "dga-hint" },
           "整个过程在本机完成：不经过任何第三方站点，authkey 只用于这次同步，不会写进快照或日志。"),
         h("p", { className: "dga-hint" },
-          "authkey 约 24 小时过期，过期就回游戏里重新打开一次祈愿历史。如果自动读取一直失败，多半是游戏装在非常规目录：到「设置 → 原神安装目录」填上游戏目录（含 YuanShen_Data 的那一层），插件就会去那里找。记录只存在本机，插件不会上传。"),
+          "authkey 约 24 小时过期，过期就回游戏里重新打开一次祈愿历史。如果自动读取一直失败，多半是游戏装在非常规目录：在下面的「原神安装目录」里填上游戏目录（含 YuanShen_Data 的那一层），插件就会去那里找。记录只存在本机，插件不会上传。"),
+        h("hr", { className: "dga-divider" }),
+        h("p", { className: "dga-hint", style: { marginTop: 0 } },
+          "游戏装在非常规目录、自动扫描找不到时，把安装目录填在这里（填游戏根目录、YuanShen_Data 或 webCaches 都行；留空则继续自动探测）。"),
+        h("div", { className: "dga-fileRow" },
+          h("input", {
+            className: "dga-input",
+            style: { flex: "1 1 320px" },
+            placeholder: "例如 D:\\miHoYo Launcher\\games\\Genshin Impact Game",
+            value: props.gamePath || "",
+            onChange: function (event) { props.onGamePathChange(event.target.value); },
+          }),
+          h("button", { className: "dga-btn", onClick: props.onSaveGamePath }, "保存目录")),
         h("hr", { className: "dga-divider" }),
         h("p", { className: "dga-hint", style: { marginTop: 0 } },
           "一直读到很旧的链接（游戏复用了过期 authkey）时：先", h("b", null, "完全退出原神"), "，再点下面的按钮清掉游戏的 webview 缓存，然后回游戏打开一次「祈愿 → 历史记录」。"),
@@ -4523,6 +4519,22 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
         .then(function () { setUidBusy(false); });
     }
 
+    /** 抽卡页里保存「原神安装目录」：写进配置后下次自动读取就用它。 */
+    function saveGamePath() {
+      var value = String(draft.gamePath || "").trim();
+      setBusy(true);
+      persist({ gamePath: value })
+        .then(function (accepted) {
+          if (accepted === false) throw new Error("配置写入被拒绝（revision 冲突或字段校验失败）");
+          setField("gamePath", value);
+          showMessage(value ? "已保存原神安装目录：" + value : "已清除原神安装目录，继续自动探测。");
+        })
+        .catch(function (failure) {
+          showMessage("保存失败：" + String(failure && failure.message ? failure.message : failure), true);
+        })
+        .then(function () { setBusy(false); });
+    }
+
     /** 保存或同步之前先检查账号信息，缺什么直接说清楚怎么补。 */
     function missingAccountHint() {
       var cookie = String(draft.miyousheCookie || "").trim();
@@ -4963,6 +4975,9 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
         onUrl: setGachaUrl,
         // 自动读缓存那条路已经删了：缓存里通常是几天前的链接，必然 authkey timeout
         onSync: function () { runGachaSync(); },
+        gamePath: draft.gamePath,
+        onGamePathChange: function (value) { setField("gamePath", value); },
+        onSaveGamePath: saveGamePath,
         error: gachaError,
         onSyncManual: function () { runGachaSync(gachaUrl); },
         hasSavedUrl: Boolean(state && state.config && state.config.hasGachaUrl),
