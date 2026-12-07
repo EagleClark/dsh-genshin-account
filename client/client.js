@@ -4233,6 +4233,15 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
           }
           if (!data || data.ok === false) {
             var reason = (data && data.error) || "";
+            // 账号已经不在配置里（退出登录 / 清空 UID）时不能再留旧快照，
+            // 否则概览和角色页会继续显示上一个账号。
+            if (state && state.configured === false) {
+              accountUid = "";
+              setSummary(null);
+              setCharacter(null);
+              setSelectedName("");
+              setDetailOpen(false);
+            }
             if (reason) showMessage(reason, true);
             offerVerification(reason);
             return;
@@ -4373,19 +4382,32 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
       postJson("/logout")
         .then(function (data) {
           if (!data || data.ok === false) throw new Error((data && data.error) || "清理本地数据失败");
-          return persist({ miyousheCookie: "", gachaUrl: "" });
+          // UID 也一起清：留着会让"未登录"状态下还显示上一个账号
+          return persist({ miyousheCookie: "", miyousheUid: "", miyousheServer: "", gachaUrl: "" });
         })
         .then(function (accepted) {
           if (accepted === false) throw new Error("配置写入被拒绝（revision 冲突或字段校验失败）");
           setField("miyousheCookie", "");
           setField("hasCookie", false);
           setField("hasGachaUrl", false);
+          setField("miyousheUid", "");
+          setField("miyousheServer", "");
           setQr(null);
           setQrStatus("");
           setVerifyTask(null);
           setVerifyStatus("");
+          // 服务端快照已经删了，客户端这边的副本也必须丢掉：
+          // loadSummary 在 ok:false 时会保留旧 summary，不清就会继续显示上一个账号。
+          accountUid = "";
+          charFilterMemory = { element: [], rarity: [], level: "" };
+          setSummary(null);
+          setCharacter(null);
+          setSelectedName("");
+          setDetailOpen(false);
           setGacha(null);
           setWeapons([]);
+          panelTabMemory = "settings";
+          setTab("settings");
           return loadSummary(false);
         })
         .then(function () {
