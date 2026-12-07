@@ -4353,30 +4353,43 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
         .then(function () { setBusy(false); });
     }
 
-    /** 退出登录：只清除本机保存的米游社会话，不动已同步的账号数据。 */
+    /** 退出登录：清掉会话与本机保存的账号数据（快照、缓存、祈愿记录）。 */
     function logout() {
       if (!writable) {
         showMessage(notWritableMessage(), true);
         return;
       }
       if (typeof window.confirm === "function" &&
-          !window.confirm("退出登录会清除本机保存的米游社会话（Cookie），已同步的账号数据不受影响。继续？")) {
+          !window.confirm(
+            "退出登录会清除本机保存的：\n" +
+              "· 米游社会话（Cookie）\n" +
+              "· 账号快照与角色/图鉴缓存\n" +
+              "· 已同步的祈愿记录\n\n" +
+              "这些数据要重新登录并同步才能恢复。继续？",
+          )) {
         return;
       }
       setBusy(true);
-      persist({ miyousheCookie: "" })
+      postJson("/logout")
+        .then(function (data) {
+          if (!data || data.ok === false) throw new Error((data && data.error) || "清理本地数据失败");
+          return persist({ miyousheCookie: "", gachaUrl: "" });
+        })
         .then(function (accepted) {
           if (accepted === false) throw new Error("配置写入被拒绝（revision 冲突或字段校验失败）");
           setField("miyousheCookie", "");
           setField("hasCookie", false);
+          setField("hasGachaUrl", false);
           setQr(null);
           setQrStatus("");
           setVerifyTask(null);
           setVerifyStatus("");
+          setGacha(null);
+          setWeapons([]);
           return loadSummary(false);
         })
         .then(function () {
-          showMessage("已退出登录，本机保存的会话已清除。");
+          showMessage("已退出登录：会话与本机账号数据都已清除。");
         })
         .catch(function (failure) {
           showMessage("退出登录失败：" + String(failure && failure.message ? failure.message : failure), true);

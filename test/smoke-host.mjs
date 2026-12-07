@@ -187,7 +187,8 @@ check('sync returns the link it used for backfill', readFileSync(new URL('../lib
 
 check('gacha tool mentions big/small pity', readFileSync(new URL('../lib/index.js', import.meta.url), 'utf8').includes('下次大保底'), 'tool text')
 
-check('routes mounted', routePaths.length === 18, routePaths.join(','))
+check('routes mounted', routePaths.length === 19, routePaths.join(','))
+check('logout route exists', routePaths.includes('/dsh-genshin-account/logout'), routePaths.join(','))
 check('local gacha authlink route exists', routePaths.includes('/dsh-genshin-account/gacha/authlink'), routePaths.join(','))
 check('character codex route exists', routePaths.includes('/dsh-genshin-account/characterCodex'), routePaths.join(','))
 check('weapon codex route exists', routePaths.includes('/dsh-genshin-account/weaponCodex'), routePaths.join(','))
