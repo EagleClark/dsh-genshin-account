@@ -497,7 +497,7 @@ check('game requirement is stated', clientSource.includes('没装游戏的电脑
 check('non-standard installs point at the game path setting', clientSource.includes('原神安装目录'), 'game path hint missing')
 check('auto read backfills the url into the input', clientSource.includes('setGachaUrl(data.auth.url)'), 'no backfill')
 check('filled url is flagged as a credential', clientSource.includes('等同于一次性的登录凭据'), 'no credential note')
-check('manual fallback explains the url only comes from the game session', clientSource.includes('这条链接只存在于游戏的会话里') && clientSource.includes('getGachaLog'), 'manual note missing')
+check('manual fallback is scoped to a link you already have', clientSource.includes('只有自动读取一直失败、而你已经从别的工具或别的电脑拿到一条现成的') && clientSource.includes('getGachaLog'), 'manual note missing')
 check('no devtools chores for players', !clientSource.includes('F12') && !clientSource.includes('Copy link address'), 'devtools steps still present')
 check('no third-party script is offered', !clientSource.includes('lelaer'), 'third-party script still present')
 check('wish history breaks down rarities', clientSource.includes('星级分布') && clientSource.includes('dga-ratioBar'), 'rarity bar missing')
