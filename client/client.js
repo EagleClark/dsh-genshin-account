@@ -719,7 +719,10 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
           ? h("button", { className: "dga-btn", onClick: props.onCancelQr, disabled: props.qrBusy }, "取消")
           : null,
         h("span", { className: "dga-status" + (draft.hasCookie ? " dga-statusOn" : "") },
-          draft.hasCookie ? "已登录" : "未登录")),
+          draft.hasCookie ? "已登录" : "未登录"),
+        draft.hasCookie
+          ? h("button", { className: "dga-btn", onClick: props.onLogout, disabled: props.busy || props.refreshing }, "退出登录")
+          : null),
       props.qr
         ? h("div", { className: "dga-qrBox", dangerouslySetInnerHTML: { __html: props.qr.svg } })
         : null,
@@ -4350,6 +4353,37 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
         .then(function () { setBusy(false); });
     }
 
+    /** 退出登录：只清除本机保存的米游社会话，不动已同步的账号数据。 */
+    function logout() {
+      if (!writable) {
+        showMessage(notWritableMessage(), true);
+        return;
+      }
+      if (typeof window.confirm === "function" &&
+          !window.confirm("退出登录会清除本机保存的米游社会话（Cookie），已同步的账号数据不受影响。继续？")) {
+        return;
+      }
+      setBusy(true);
+      persist({ miyousheCookie: "" })
+        .then(function (accepted) {
+          if (accepted === false) throw new Error("配置写入被拒绝（revision 冲突或字段校验失败）");
+          setField("miyousheCookie", "");
+          setField("hasCookie", false);
+          setQr(null);
+          setQrStatus("");
+          setVerifyTask(null);
+          setVerifyStatus("");
+          return loadSummary(false);
+        })
+        .then(function () {
+          showMessage("已退出登录，本机保存的会话已清除。");
+        })
+        .catch(function (failure) {
+          showMessage("退出登录失败：" + String(failure && failure.message ? failure.message : failure), true);
+        })
+        .then(function () { setBusy(false); });
+    }
+
     function saveOnly() {
       if (!writable) {
         showMessage(notWritableMessage(), true);
@@ -4695,6 +4729,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
         probing: probing,
         onStartQr: startQr,
         onCancelQr: cancelQr,
+        onLogout: logout,
         qr: qr,
         qrStatus: qrStatus,
         qrBusy: qrBusy,

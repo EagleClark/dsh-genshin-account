@@ -130,6 +130,7 @@ async function buildLocal() {
       ok: true,
       state: {
         source: snapshot.source, uid: snapshot.uid, fetchedAt: snapshot.fetchedAt, configured: true, note: snapshot.note,
+        config: { source: snapshot.source, miyousheUid: snapshot.uid, hasCookie: true, cacheSeconds: 600, gamePath: '' },
         version: PKG_VERSION, repo: 'https://github.com/EagleClark/dsh-genshin-account', blog: 'https://eagle90.com',
       },
       overview: model.overview(snapshot),
