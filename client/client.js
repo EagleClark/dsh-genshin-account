@@ -4850,11 +4850,21 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
         verifyBusy: verifyBusy,
         verifyBoxRef: verifyBoxRef,
       });
+    } else if (tab === "about") {
+      // 关于页只讲版本与说明，没有账号也能看
+      body = h(AboutTab, { state: state });
     } else if (loading && !summary) {
       body = h(PanelSkeleton);
     } else if (!summary) {
+      // 未登录时的空状态：给出下一步动作，而不是只丢一句"没有数据"
       body = h("div", { className: "dga-empty" },
-        "还没有可显示的数据。" + (configured === false ? "先到「设置」里选一种数据源。" : "配置好数据源后点右上角「同步」。"));
+        configured === false
+          ? h("div", null,
+              h("p", { style: { margin: 0 } }, "还没有登录米游社，暂时没有账号数据。"),
+              h("p", { className: "dga-hint", style: { margin: "6px 0 12px" } },
+                "到「设置」里扫一次二维码就行，UID 会自动识别。想先了解插件可以看「关于」。"),
+              h("button", { className: "dga-btn dga-btn-primary", onClick: function () { goTo({ tab: "settings" }); } }, "去设置"))
+          : "配置好数据源后点右上角「同步」。");
     } else if (tab === "overview") {
       body = h(OverviewTab, {
         onNavigate: goTo,
@@ -4880,8 +4890,6 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
         onSelect: function (name) { setCharacter(null); loadCharacter(name); },
         onExport: exportCharacterImage,
       });
-    } else if (tab === "about") {
-      body = h(AboutTab, { state: state });
     } else if (tab === "gacha") {
       body = h(GachaTab, {
         // `gacha` already holds the analysis object (`setGacha(data.analysis)`),

@@ -126,7 +126,9 @@ async function buildLocal() {
       repo: 'https://github.com/EagleClark/dsh-genshin-account',
       blog: 'https://eagle90.com',
     },
-    '/summary': {
+    '/summary': process.env.PREVIEW_EMPTY === '1'
+      ? { ok: false, error: '还没有配置米游社 Cookie。', state: { source: 'miyoushe', configured: false, hasCookie: false, uid: '', config: { source: 'miyoushe', miyousheUid: '', hasCookie: false, cacheSeconds: 600 } } }
+      : {
       ok: true,
       state: {
         source: snapshot.source, uid: snapshot.uid, fetchedAt: snapshot.fetchedAt, configured: true, note: snapshot.note,

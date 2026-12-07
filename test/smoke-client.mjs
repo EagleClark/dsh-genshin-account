@@ -472,6 +472,8 @@ check('logout clears the stored uid too', clientSource.includes('setField("miyou
 check('logout drops the cached account view', clientSource.includes('setSummary(null)') && clientSource.includes('setSelectedName("")'), 'view not cleared')
 check('unconfigured state cannot keep a stale snapshot', clientSource.includes('if (state && state.configured === false)'), 'stale snapshot guard missing')
 check('uid is optional and explained as auto-detected', clientSource.includes('可留空，扫码后自动识别') && clientSource.includes('账号（可选）'), 'uid guidance missing')
+check('about tab does not require an account', clientSource.indexOf('tab === "about"') < clientSource.indexOf('} else if (!summary) {'), 'about gated behind login')
+check('logged-out empty state points to settings', clientSource.includes('去设置') && clientSource.includes('还没有登录米游社，暂时没有账号数据'), 'empty state missing')
 check('uid copy separates scan failure from role lookup failure', clientSource.includes('扫码本身失败的话重试扫码就行') && !clientSource.includes('只有自动识别失败时才需要手动填'), 'contradictory copy')
 check('can re-detect the uid after login', clientSource.includes('重新识别 UID') && clientSource.includes('onDetectUid: detectUid'), 'detect uid missing')
 check('login card renders before the uid card', /loginCard,\s*\n\s*accountCard,/.test(clientSource), 'order not swapped')
