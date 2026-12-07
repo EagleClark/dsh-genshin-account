@@ -142,21 +142,21 @@ const settled = window.document.getElementById('root').innerHTML
 check('tree survives effect resolution', settled.length > 200, String(settled.length))
 check('no unhandled console error after effects', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '))
 
-// Clicking "保存并同步" must not throw even when the write path is stubbed.
+// 设置页已经去掉了没有字段可存的保存按钮；点击「重新同步（读展柜）」不能抛错。
 let clickThrown = null
 try {
   const buttons = [...window.document.querySelectorAll('button')]
-  const save = buttons.find((b) => b.textContent === '保存并同步')
-  check('save button present', Boolean(save))
-  if (save) {
+  check('settings keeps the showcase resync button', buttons.some((b) => b.textContent.includes('重新同步')))
+  const resync = buttons.find((b) => b.textContent.includes('重新同步'))
+  if (resync) {
     act(() => {
-      save.dispatchEvent(new window.MouseEvent('click', { bubbles: true }))
+      resync.dispatchEvent(new window.MouseEvent('click', { bubbles: true }))
     })
   }
 } catch (error) {
   clickThrown = error
 }
-check('save click does not throw', clickThrown === null, clickThrown && clickThrown.message)
+check('settings button click does not throw', clickThrown === null, clickThrown && clickThrown.message)
 
 console.log('mounted html bytes:', html.length)
 console.log('console errors:', consoleErrors.length)

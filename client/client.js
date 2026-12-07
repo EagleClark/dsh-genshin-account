@@ -752,11 +752,9 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
         loginCard,
         showcaseCard,
 
-        h("div", { className: "dga-actions" },
-          h("button", { className: "dga-btn dga-btn-primary", onClick: props.onSaveAndSync, disabled: props.busy || props.refreshing },
-            props.busy ? "处理中…" : "保存并同步"),
-          h("button", { className: "dga-btn", onClick: props.onSaveOnly, disabled: props.busy || props.refreshing }, "仅保存"),
-          h("span", { className: "dga-msg" }, props.message || "")),
+        h("p", { className: "dga-hint" },
+          "这里没有需要手动保存的内容：扫码登录会直接写入会话，抽卡页的安装目录有自己的保存按钮。想刷新数据用右上角「同步」。"),
+        props.message ? h("p", { className: "dga-msg" }, props.message) : null,
         !props.writable
           ? h("p", { className: "dga-hint", style: { marginTop: 12 } },
               "当前页面无法写入配置（可能不是从本机打开，或插件配置未就绪）。可以直接编辑 profile 的 cordis.patch.yml。")
@@ -4895,8 +4893,6 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
             return next;
           });
         },
-        onSaveAndSync: saveAndSync,
-        onSaveOnly: saveOnly,
         onProbe: runProbe,
         probe: probe,
         probing: probing,

@@ -271,7 +271,7 @@ check('settings pane has the QR button', buttons.some((label) => label.includes(
 // Sub-stats come from the in-game showcase now, so the pane explains that
 // instead of offering a captcha retry that never worked.
 check('settings pane no longer offers a verification retry', !buttons.some((label) => label.includes('验证')), buttons.join(' / '))
-check('settings pane keeps save buttons', buttons.includes('保存并同步') && buttons.includes('仅保存'), buttons.join(' / '))
+check('settings pane has no dead save buttons', !buttons.includes('保存并同步') && !buttons.includes('仅保存'), buttons.join(' / '))
 check('settings pane no longer offers diagnostics', !buttons.some((label) => label.includes('诊断')), buttons.join(' / '))
 check('settings pane explains the session stays local', pageText.includes('只存在本机'), pageText.slice(0, 240))
 check('settings pane points at the in-game showcase', pageText.includes('角色展柜') && pageText.includes('显示详情'), pageText.slice(0, 300))
