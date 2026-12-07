@@ -695,8 +695,14 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
       h("div", { className: "dga-sec" }, "账号（可选）"),
       h("p", { className: "dga-hint", style: { marginTop: 0 } },
         draft.hasCookie
-          ? "已扫码登录：UID 会由插件自动识别并填在这里，一般不用手动改。"
-          : "不用先填 UID：点上面的「生成二维码」扫码后，插件会自动识别账号绑定的 UID 和区服。只有自动识别失败时才需要手动填。"),
+          ? "已登录：UID 与区服由扫码结果自动识别，这里一般不用改。"
+          : "这里不用先填。扫码登录成功后，插件会自动读出这个账号绑定的 UID 与区服；扫码本身失败的话重试扫码就行，填 UID 也帮不上忙。"),
+      draft.hasCookie && !draft.miyousheUid
+        ? h("div", { className: "dga-setRow", style: { marginTop: 4 } },
+            h("button", { className: "dga-btn", onClick: props.onDetectUid, disabled: props.busy || props.uidBusy },
+              props.uidBusy ? "识别中…" : "重新识别 UID"),
+            h("span", { className: "dga-hint" }, "扫码成功但没读到角色时，点这里再查一次"))
+        : null,
       h("label", { className: "dga-label", htmlFor: "dga-uid" }, "国服 UID"),
       h("input", {
         id: "dga-uid",
@@ -3934,6 +3940,8 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
       setTab(intent.tab);
     };
 
+    var uidBusyState = React.useState(false);
+    var uidBusy = uidBusyState[0], setUidBusy = uidBusyState[1];
     var summaryState = React.useState(null);
     var summary = summaryState[0], setSummary = summaryState[1];
 
@@ -4428,6 +4436,34 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
         .then(function () { setBusy(false); });
     }
 
+    /** 已登录但没读到 UID 时，再查一次账号绑定的角色。 */
+    function detectUid() {
+      setUidBusy(true);
+      postJson("/login/roles")
+        .then(function (data) {
+          if (!data || data.ok === false) throw new Error((data && data.error) || "没查到绑定角色");
+          var list = data.roles || [];
+          var preferred =
+            list.find(function (role) { return role && role.uid === draft.miyousheUid; }) || list[0] || null;
+          if (!preferred) throw new Error("没查到绑定角色");
+          draftEditRef.current += 1;
+          setDraft(function (previous) {
+            var next = Object.assign({}, previous);
+            next.miyousheUid = preferred.uid;
+            next.miyousheServer = preferred.region || serverOfUid(preferred.uid);
+            return next;
+          });
+          showMessage(
+            "已识别 UID " + preferred.uid +
+              (list.length > 1 ? "（该账号绑定 " + list.length + " 个角色，先取第一个，可在下面手动改）" : ""),
+          );
+        })
+        .catch(function (failure) {
+          showMessage("识别失败：" + String(failure && failure.message ? failure.message : failure), true);
+        })
+        .then(function () { setUidBusy(false); });
+    }
+
     /** 保存或同步之前先检查账号信息，缺什么直接说清楚怎么补。 */
     function missingAccountHint() {
       var cookie = String(draft.miyousheCookie || "").trim();
@@ -4435,7 +4471,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
         return "还没有登录米游社：先点「生成二维码」扫码，UID 会自动识别。";
       }
       if (!/^\d{5,12}$/.test(String(draft.miyousheUid || "").trim())) {
-        return "还没有 UID：扫码登录会自动识别；也可以在上面「账号（可选）」里手动填写。";
+        return "已登录但还没拿到 UID：点「重新识别 UID」再查一次；仍不行就手动填游戏 UID。";
       }
       return "";
     }
@@ -4774,6 +4810,8 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
         message: message,
         setField: setField,
         setSource: function (id) { setField("source", id); },
+        onDetectUid: detectUid,
+        uidBusy: uidBusy,
         setMiyousheUid: function (value) {
           draftEditRef.current += 1;
           setDraft(function (previous) {
