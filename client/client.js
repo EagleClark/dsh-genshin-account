@@ -2823,6 +2823,9 @@ function formatChance(p) {
   var value = Math.max(0, Number(p) || 0);
   var pct = value * 100;
   if (pct === 0) return "0%";
+  if (pct === 100) return "100%";
+  if (pct >= 99.99) return pct.toFixed(3) + "%";
+  if (pct >= 99) return pct.toFixed(2) + "%";
   if (pct >= 10) return pct.toFixed(1) + "%";
   if (pct >= 1) return pct.toFixed(2) + "%";
   if (pct >= 0.01) return pct.toFixed(3) + "%";
@@ -3020,6 +3023,10 @@ function GachaTab(props) {
                 h("span", null, "95% 把握线"))),
             h("p", { className: "dga-planLegend" },
               "「平均需要」是按各种运气加权平均的结果，不是保证值；「95% 把握线」表示有 95% 的情况能在这个抽数内搞定。"),
+            planResult.all.worstCase
+              ? h("p", { className: "dga-planLegend" },
+                  "运气最差（每把都吃满保底）需要 " + planResult.all.worstCase + " 抽。")
+              : null,
             h("div", { className: "dga-planStages" },
               planResult.stages.map(function (stage) {
                 return h("div", { className: "dga-planStage", key: stage.index },

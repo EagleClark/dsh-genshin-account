@@ -71,6 +71,12 @@ check('odds 是概率的倒数', Math.abs(plan({ fates: 120, steps: [{ pool: 'ch
 check('同样输入同样文案', verdict(0.05).text === verdict(0.05).text)
 
 // 空目标报错
+check('最坏情况：武器 40 垫 0 命定 = 200 抽', plan({ fates: 1, steps: [{ pool: 'weapon', copies: 1 }], weapon: { pity: 40, fatePoints: 0 } }).all.worstCase === 200)
+check('最坏情况：命定 2 = 80 抽', plan({ fates: 1, steps: [{ pool: 'weapon', copies: 1 }], weapon: { pity: 0, fatePoints: 2 } }).all.worstCase === 80)
+check('最坏情况：大保底 33 垫 = 57 抽', plan({ fates: 1, steps: [{ pool: 'character', copies: 1 }], character: { pity: 33, guaranteed: true } }).all.worstCase === 57)
+check('最坏情况：小保底 0 垫 = 180 抽', plan({ fates: 1, steps: [{ pool: 'character', copies: 1 }] }).all.worstCase === 180)
+check('最坏情况：两把武器 = 440 抽', plan({ fates: 1, steps: [{ pool: 'weapon', copies: 2 }], weapon: { pity: 40, fatePoints: 0 } }).all.worstCase === 440)
+check('接近 100% 不显示成 100.0%', plan({ fates: 170, steps: [{ pool: 'weapon', copies: 1 }], weapon: { pity: 40, fatePoints: 0 } }).all.p < 1)
 check('空目标报错', plan({ fates: 100, steps: [] }).ok === false)
 
 if (fails.length) {
