@@ -3185,6 +3185,30 @@ function GachaTab(props) {
             aiResult && aiResult.ok === false
               ? h("p", { className: "dga-hint" }, aiResult.error || "推演失败")
               : null,
+            aiResult && aiResult.ok === false && aiResult.fallback
+              ? h("div", { className: "dga-planCand" },
+                  h("div", { className: "dga-planCandTop" },
+                    h("b", null, "先看本地结论"),
+                    h("span", { className: "dga-planCandBadge" }, "离线")),
+                  h("div", { className: "dga-planCandNums" },
+                    h("span", null, "全部达成 ", h("b", null, formatChance(aiResult.fallback.analysis.p))),
+                    h("span", null, "最坏 ", h("b", null, aiResult.fallback.analysis.worstCase + " 抽"))),
+                  h("p", { className: "dga-hint", style: { margin: "0 0 8px" } }, aiResult.fallback.comment),
+                  h("button", {
+                    className: "dga-btn dga-btnGhost",
+                    onClick: function () {
+                      setPlanInput(function (previous) {
+                        var next = Object.assign({}, previous);
+                        next.fates = aiResult.fallback.fates;
+                        next.steps = aiResult.fallback.steps.map(function (step) {
+                          return { pool: step.pool, copies: step.copies };
+                        });
+                        return next;
+                      });
+                      setPlanMode("prob");
+                    },
+                  }, "用这个方案"))
+              : null,
             aiResult && aiResult.trace && aiResult.ok === false && aiResult.trace.length
               ? h("ul", { className: "dga-planAdvice" },
                   aiResult.trace.map(function (item, index) {
