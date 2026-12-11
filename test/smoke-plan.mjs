@@ -77,7 +77,10 @@ check('最坏情况：大保底 33 垫 = 57 抽', plan({ fates: 1, steps: [{ poo
 check('最坏情况：小保底 0 垫 = 180 抽', plan({ fates: 1, steps: [{ pool: 'character', copies: 1 }] }).all.worstCase === 180)
 check('最坏情况：两把武器 = 440 抽', plan({ fates: 1, steps: [{ pool: 'weapon', copies: 2 }], weapon: { pity: 40, fatePoints: 0 } }).all.worstCase === 440)
 check('接近 100% 不显示成 100.0%', plan({ fates: 170, steps: [{ pool: 'weapon', copies: 1 }], weapon: { pity: 40, fatePoints: 0 } }).all.p < 1)
-check('175 抽显示 99.99%+ 而不是 100%', formatPercent(plan({ fates: 175, steps: [{ pool: 'weapon', copies: 1 }], weapon: { pity: 40, fatePoints: 0 } }).all.p) === '99.99%+')
+check('175 抽显示 99.99%（向下取整）', formatPercent(plan({ fates: 175, steps: [{ pool: 'weapon', copies: 1 }], weapon: { pity: 40, fatePoints: 0 } }).all.p) === '99.99%')
+check('99.999% 也显示 99.99%', formatPercent(0.999999) === '99.99%')
+check('8.57% 不被进位', formatPercent(0.0857) === '8.57%')
+check('向下取整不会出现 100.0%', formatPercent(0.9999999) !== '100.0%' && formatPercent(0.9999999) !== '100%')
 check('预算达到最坏情况时恰好 100%', plan({ fates: 200, steps: [{ pool: 'weapon', copies: 1 }], weapon: { pity: 40, fatePoints: 0 } }).all.p === 1)
 check('空目标报错', plan({ fates: 100, steps: [] }).ok === false)
 

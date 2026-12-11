@@ -2818,17 +2818,27 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     return (item && item.banner) || FIVE_POOL_LABEL[fivePoolOf(item)] || "";
   }
 
-  /** 概率：>=0.01% 用百分比，更小的直接用「约 1 / N」，避免科学计数法。 */
+  /** 向下取整到指定小数位：没到 100% 就不显示 100%。 */
+function floorTo(value, digits) {
+  var factor = Math.pow(10, digits);
+  return Math.floor(value * factor) / factor;
+}
+
+/** 去掉末尾多余的 0，至少留一位小数。 */
+function trimZeros(text) {
+  if (text.indexOf(".") < 0) return text + ".0";
+  var trimmed = text.replace(/0+$/, "");
+  return trimmed.charAt(trimmed.length - 1) === "." ? trimmed + "0" : trimmed;
+}
+
+/** 概率：向下取整，>=1% 两位小数、>=0.01% 三位，更小的用「约 1 / N」。 */
 function formatChance(p) {
   var value = Math.max(0, Number(p) || 0);
   var pct = value * 100;
   if (pct === 0) return "0%";
-  if (pct >= 100) return "100%";
-  if (pct >= 99.99) return "99.99%+";
-  if (pct >= 99) return pct.toFixed(2) + "%";
-  if (pct >= 10) return pct.toFixed(1) + "%";
-  if (pct >= 1) return pct.toFixed(2) + "%";
-  if (pct >= 0.01) return pct.toFixed(3) + "%";
+  if (value >= 1) return "100%";
+  if (pct >= 1) return trimZeros(floorTo(pct, 2).toFixed(2)) + "%";
+  if (pct >= 0.01) return trimZeros(floorTo(pct, 3).toFixed(3)) + "%";
   return "约 1 / " + compactOdds(value > 0 ? 1 / value : 0);
 }
 
@@ -3029,7 +3039,7 @@ function GachaTab(props) {
               : null,
             planResult.all.p < 1 && planResult.all.p >= 0.9999
               ? h("p", { className: "dga-planLegend" },
-                  "概率显示 99.99%+ 是四舍五入：仍有极小可能超出预算，最坏需要 " + planResult.all.worstCase + " 抽。")
+                  "概率显示 99.99% 是向下取整：没到 100% 就是没到，最坏需要 " + planResult.all.worstCase + " 抽。")
               : null,
             h("div", { className: "dga-planStages" },
               planResult.stages.map(function (stage) {
