@@ -2813,7 +2813,27 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     return (item && item.banner) || FIVE_POOL_LABEL[fivePoolOf(item)] || "";
   }
 
-  function GachaTab(props) {
+  /** 概率展示：极小的值不要被四舍五入成 0。 */
+function formatPct(p) {
+  var pct = Math.max(0, Number(p) || 0) * 100;
+  if (pct === 0) return "0%";
+  if (pct >= 10) return pct.toFixed(1) + "%";
+  if (pct >= 1) return pct.toFixed(2) + "%";
+  if (pct >= 0.01) return pct.toFixed(3) + "%";
+  if (pct >= 0.0001) return pct.toFixed(5) + "%";
+  return pct.toExponential(2) + "%";
+}
+
+/** 概率的另一种说法：约 1 / N。 */
+function formatOdds(odds) {
+  if (!odds || !isFinite(odds)) return "";
+  var n = Math.round(odds);
+  if (n >= 1e8) return "约 1 / " + (n / 1e8).toFixed(1) + " 亿";
+  if (n >= 1e4) return "约 1 / " + Math.round(n / 1e4) + " 万";
+  return "约 1 / " + n;
+}
+
+function GachaTab(props) {
     var a = props.analysis;
     var busy = props.busy;
     var filterState = React.useState("all");
@@ -2903,20 +2923,27 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
       return function () { if (planTimerRef.current) clearTimeout(planTimerRef.current); };
     }, [planInput.fates, planInput.weaponFate, JSON.stringify(planInput.steps)]);
 
-    var characterGoals = [0, 1, 2, 3, 4, 5, 6].map(function (n) {
-      return { value: n + 1, label: n + " 命（" + (n + 1) + " 金）" };
+    var characterGoals = [1, 2, 3, 4, 5, 6, 7].map(function (n) {
+      return { value: n, label: n + " 金" };
     });
     var weaponGoals = [1, 2, 3, 4, 5].map(function (n) {
-      return { value: n, label: n + " 把（" + n + " 金）" };
+      return { value: n, label: n + " 金" };
     });
     var planCard = h("div", { className: "dga-block" },
       h("div", { className: "dga-secRow" },
         h("div", { className: "dga-sec" }, "抽卡推演"),
         planResult && planResult.verdict
-          ? h("span", { className: "dga-panelMeta" }, planResult.verdict.band + " · " + (planResult.all.p * 100).toFixed(1) + "%")
+          ? h("span", { className: "dga-panelMeta" }, planResult.verdict.band + " · " + formatPct(planResult.all.p) + (planResult.odds ? "（" + formatOdds(planResult.odds) + "）" : ""))
           : null),
       h("p", { className: "dga-hint", style: { marginTop: 0 } },
         "按优先级往下排：先保住上面的目标，再考虑下面的。当前垫抽与大小保底会自动带入，纠缠之缘和武器定轨次数需要你手动填。"),
+      planResult && planResult.imported
+        ? h("p", { className: "dga-hint" },
+            "已带入：角色池 " + planResult.imported.character.pity + " 垫 · " +
+              (planResult.imported.character.guaranteed ? "大保底" : "小保底") +
+              "；武器池 " + planResult.imported.weapon.pity + " 垫 · 定轨 " +
+              planResult.imported.weapon.fatePoints + " 次")
+        : null,
       h("div", { className: "dga-planRow" },
         h("label", { className: "dga-label" }, "剩余纠缠"),
         h("input", {
@@ -2961,7 +2988,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
         ? h("div", { className: "dga-planResult" },
             h("div", { className: "dga-planStats" },
               h("div", { className: "dga-planStat" },
-                h("b", null, (planResult.all.p * 100).toFixed(1) + "%"),
+                h("b", null, formatPct(planResult.all.p)),
                 h("span", null, "全部达成")),
               h("div", { className: "dga-planStat" },
                 h("b", null, Math.round(planResult.all.expected) + " 抽"),
@@ -2973,7 +3000,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
               planResult.stages.map(function (stage) {
                 return h("div", { className: "dga-planStage", key: stage.index },
                   h("span", null, "第 " + (stage.index + 1) + " 步 · " + (stage.pool === "weapon" ? "武器池" : "角色池") + " " + stage.copies + " 金"),
-                  h("b", null, (stage.p * 100).toFixed(1) + "%"));
+                  h("b", null, formatPct(stage.p)));
               })),
             planResult.verdict
               ? h("p", { className: "dga-planVerdict" }, "「" + planResult.verdict.band + "」" + planResult.verdict.text)

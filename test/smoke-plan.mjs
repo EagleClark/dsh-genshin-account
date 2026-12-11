@@ -56,13 +56,18 @@ check('定轨 0 不是必出', plan({ fates: 80, steps: [{ pool: 'weapon', copie
 // 评价分档
 const bands = [
   [0, '空手'],
-  [0.05, '痴心妄想'],
+  [1e-9, '理论上存在'],
+  [1e-5, '千万里挑一'],
+  [0.001, '痴心妄想'],
+  [0.05, '希望渺茫'],
   [0.3, '悬'],
   [0.55, '五五开'],
   [0.8, '有戏'],
   [0.97, '稳当'],
 ]
 check('评价分档覆盖', bands.every(([p, band]) => verdict(p).band === band), bands.map(([p]) => p + ':' + verdict(p).band).join(','))
+check('极小概率不判为零', plan({ fates: 3, steps: [{ pool: 'character', copies: 1 }, { pool: 'character', copies: 1 }, { pool: 'weapon', copies: 1 }] }).all.p > 0)
+check('odds 是概率的倒数', Math.abs(plan({ fates: 120, steps: [{ pool: 'character', copies: 1 }] }).odds - 1 / plan({ fates: 120, steps: [{ pool: 'character', copies: 1 }] }).all.p) < 1e-6)
 check('同样输入同样文案', verdict(0.05).text === verdict(0.05).text)
 
 // 空目标报错
