@@ -2,7 +2,7 @@
  * 抽卡推演：多目标、按优先级、带当前保底状态的预算推演。
  *   node test/smoke-plan.mjs
  */
-import { plan, verdict, characterCopyCost, weaponCopyCost, cdf, convolve } from '../lib/gacha-plan.js'
+import { plan, verdict, characterCopyCost, weaponCopyCost, cdf, convolve, formatPercent } from '../lib/gacha-plan.js'
 
 const fails = []
 const check = (name, condition, detail) => {
@@ -77,6 +77,8 @@ check('最坏情况：大保底 33 垫 = 57 抽', plan({ fates: 1, steps: [{ poo
 check('最坏情况：小保底 0 垫 = 180 抽', plan({ fates: 1, steps: [{ pool: 'character', copies: 1 }] }).all.worstCase === 180)
 check('最坏情况：两把武器 = 440 抽', plan({ fates: 1, steps: [{ pool: 'weapon', copies: 2 }], weapon: { pity: 40, fatePoints: 0 } }).all.worstCase === 440)
 check('接近 100% 不显示成 100.0%', plan({ fates: 170, steps: [{ pool: 'weapon', copies: 1 }], weapon: { pity: 40, fatePoints: 0 } }).all.p < 1)
+check('175 抽显示 99.99%+ 而不是 100%', formatPercent(plan({ fates: 175, steps: [{ pool: 'weapon', copies: 1 }], weapon: { pity: 40, fatePoints: 0 } }).all.p) === '99.99%+')
+check('预算达到最坏情况时恰好 100%', plan({ fates: 200, steps: [{ pool: 'weapon', copies: 1 }], weapon: { pity: 40, fatePoints: 0 } }).all.p === 1)
 check('空目标报错', plan({ fates: 100, steps: [] }).ok === false)
 
 if (fails.length) {
