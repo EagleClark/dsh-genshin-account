@@ -288,19 +288,23 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     ".dga-planList{display:flex;flex-direction:column}",
     ".dga-planIndex{width:18px;text-align:center;font-size:12px;color:var(--dsw-alias-label-tertiary);font-weight:600}",
     ".dga-btnGhost{padding:4px 8px;min-width:0;font-size:12px}",
-    ".dga-planResult{margin-top:14px;padding-top:12px;border-top:1px solid var(--dsw-alias-border-l2)}",
-    ".dga-planStats{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:12px}",
-    ".dga-planStat{display:flex;flex-direction:column;gap:2px}",
-    ".dga-planStat b{font-size:18px;font-weight:650;color:var(--dsw-alias-label-primary)}",
-    ".dga-planStat span{font-size:11.5px;color:var(--dsw-alias-label-tertiary)}",
-    ".dga-planStages{display:flex;flex-direction:column;gap:6px}",
-    ".dga-planStage{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:var(--dsw-alias-label-secondary)}",
-    ".dga-planStage b{color:var(--dsw-alias-label-primary);font-weight:600}",
-    ".dga-planVerdict{margin:12px 0 0;font-size:13px;font-weight:600;color:var(--dga-gold)}",
-    ".dga-planAdvice{margin:8px 0 0;padding-left:18px;font-size:12px;line-height:1.7;color:var(--dsw-alias-label-tertiary)}",
-    ".dga-guideInner{padding:10px 12px;margin:12px 0 0}",
-    ".dga-guideInner .dga-fileRow{margin-top:4px}",
-    ".dga-path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--dsw-alias-label-tertiary);word-break:break-all}",
+    ".dga-planResult{margin-top:16px;padding:14px 16px 12px;border-radius:12px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1)}",
+    ".dga-planStats{display:flex;flex-wrap:wrap;margin-bottom:4px}",
+    ".dga-planStat{flex:1 1 0;min-width:118px;padding:0 16px;border-left:1px solid var(--dsw-alias-border-l2)}",
+    ".dga-planStat:first-child{padding-left:0;border-left:0}",
+    ".dga-planStat b{display:block;font-size:22px;font-weight:650;letter-spacing:-0.01em;color:var(--dsw-alias-label-primary);font-variant-numeric:tabular-nums}",
+    ".dga-planStat span{display:block;margin-top:2px;font-size:11.5px;color:var(--dsw-alias-label-tertiary)}",
+    ".dga-planStages{display:flex;flex-direction:column;gap:9px;margin-top:14px;padding-top:13px;border-top:1px solid var(--dsw-alias-border-l2)}",
+    ".dga-planStage{display:grid;grid-template-columns:minmax(132px,1.1fr) 1fr 84px;gap:12px;align-items:center;font-size:12px}",
+    ".dga-planStageName{display:flex;align-items:center;gap:8px;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+    ".dga-planStepNum{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:999px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-tertiary);font-size:11px;font-style:normal;flex:0 0 auto}",
+    ".dga-planBar{height:6px;border-radius:999px;background:var(--dsw-alias-bg-layer-2);overflow:hidden}",
+    ".dga-planBar i{display:block;height:100%;border-radius:999px}",
+    ".dga-planStageP{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;color:var(--dsw-alias-label-primary);white-space:nowrap}",
+    ".dga-planVerdict{display:flex;gap:8px;align-items:baseline;margin-top:14px;padding:10px 12px;border-radius:10px;border-left:3px solid var(--dga-gold);background:color-mix(in srgb, var(--dga-gold) 9%, transparent);font-size:12.5px;line-height:1.6;color:var(--dsw-alias-label-secondary)}",
+    ".dga-planVerdict b{color:var(--dga-gold);font-size:13px;flex:0 0 auto}",
+    ".dga-planAdvice{margin:11px 0 0;padding-left:16px;font-size:12px;line-height:1.75;color:var(--dsw-alias-label-tertiary)}",
+    ".dga-planAdvice li{margin:2px 0}",
     ".dga-banner{margin:10px 20px 0;padding:8px 12px;border-radius:10px;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l2);color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.7;white-space:pre-wrap}",
     ".dga-banner-err{border-color:var(--dsw-alias-state-error-primary);color:var(--dsw-alias-label-primary)}",
     ".dga-verifyFrame{width:100%;max-width:560px;height:520px;margin-top:12px;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-layer-2)}",
@@ -2813,24 +2817,37 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     return (item && item.banner) || FIVE_POOL_LABEL[fivePoolOf(item)] || "";
   }
 
-  /** 概率展示：极小的值不要被四舍五入成 0。 */
-function formatPct(p) {
-  var pct = Math.max(0, Number(p) || 0) * 100;
+  /** 概率：>=0.01% 用百分比，更小的直接用「约 1 / N」，避免科学计数法。 */
+function formatChance(p) {
+  var value = Math.max(0, Number(p) || 0);
+  var pct = value * 100;
   if (pct === 0) return "0%";
   if (pct >= 10) return pct.toFixed(1) + "%";
   if (pct >= 1) return pct.toFixed(2) + "%";
   if (pct >= 0.01) return pct.toFixed(3) + "%";
-  if (pct >= 0.0001) return pct.toFixed(5) + "%";
-  return pct.toExponential(2) + "%";
+  return "约 1 / " + compactOdds(value > 0 ? 1 / value : 0);
 }
 
-/** 概率的另一种说法：约 1 / N。 */
-function formatOdds(odds) {
-  if (!odds || !isFinite(odds)) return "";
+/** 把 1/N 说成人话：2116 万、3.2 亿。 */
+function compactOdds(odds) {
+  if (!odds || !isFinite(odds)) return "-";
   var n = Math.round(odds);
-  if (n >= 1e8) return "约 1 / " + (n / 1e8).toFixed(1) + " 亿";
-  if (n >= 1e4) return "约 1 / " + Math.round(n / 1e4) + " 万";
-  return "约 1 / " + n;
+  if (n >= 1e8) return (n / 1e8).toFixed(1) + " 亿";
+  if (n >= 1e4) return Math.round(n / 1e4).toLocaleString("zh-CN") + " 万";
+  return n.toLocaleString("zh-CN");
+}
+
+/** 概率条的宽度：开方刻度，既让 10% 看得见，又不会把 40% 拉满。 */
+function chanceBarWidth(p) {
+  if (!(p > 0)) return 0;
+  return Math.max(3, Math.min(100, Math.sqrt(p) * 100));
+}
+
+/** 概率条的颜色：够稳是金，渺茫偏红。 */
+function chanceBarColor(p) {
+  if (p >= 0.4) return "var(--dga-gold)";
+  if (p >= 0.01) return "var(--dsw-alias-label-secondary)";
+  return "var(--dga-red)";
 }
 
 function GachaTab(props) {
@@ -2933,7 +2950,7 @@ function GachaTab(props) {
       h("div", { className: "dga-secRow" },
         h("div", { className: "dga-sec" }, "抽卡推演"),
         planResult && planResult.verdict
-          ? h("span", { className: "dga-panelMeta" }, planResult.verdict.band + " · " + formatPct(planResult.all.p) + (planResult.odds ? "（" + formatOdds(planResult.odds) + "）" : ""))
+          ? h("span", { className: "dga-panelMeta" }, planResult.verdict.band + " · " + formatChance(planResult.all.p))
           : null),
       h("p", { className: "dga-hint", style: { marginTop: 0 } },
         "按优先级往下排：先保住上面的目标，再考虑下面的。当前垫抽与大小保底会自动带入，纠缠之缘和武器定轨次数需要你手动填。"),
@@ -2988,22 +3005,28 @@ function GachaTab(props) {
         ? h("div", { className: "dga-planResult" },
             h("div", { className: "dga-planStats" },
               h("div", { className: "dga-planStat" },
-                h("b", null, formatPct(planResult.all.p)),
+                h("b", { title: (planResult.all.p * 100).toPrecision(6) + "%" }, formatChance(planResult.all.p)),
                 h("span", null, "全部达成")),
               h("div", { className: "dga-planStat" },
                 h("b", null, Math.round(planResult.all.expected) + " 抽"),
-                h("span", null, "期望")),
+                h("span", null, "期望抽数")),
               h("div", { className: "dga-planStat" },
                 h("b", null, planResult.all.p95 + " 抽"),
-                h("span", null, "95% 线"))),
+                h("span", null, "95% 预算线"))),
             h("div", { className: "dga-planStages" },
               planResult.stages.map(function (stage) {
                 return h("div", { className: "dga-planStage", key: stage.index },
-                  h("span", null, "第 " + (stage.index + 1) + " 步 · " + (stage.pool === "weapon" ? "武器池" : "角色池") + " " + stage.copies + " 金"),
-                  h("b", null, formatPct(stage.p)));
+                  h("span", { className: "dga-planStageName" },
+                    h("i", { className: "dga-planStepNum" }, String(stage.index + 1)),
+                    (stage.pool === "weapon" ? "武器池" : "角色池") + " " + stage.copies + " 金"),
+                  h("span", { className: "dga-planBar" },
+                    h("i", { style: { width: chanceBarWidth(stage.p) + "%", background: chanceBarColor(stage.p) } })),
+                  h("b", { className: "dga-planStageP" }, formatChance(stage.p)));
               })),
             planResult.verdict
-              ? h("p", { className: "dga-planVerdict" }, "「" + planResult.verdict.band + "」" + planResult.verdict.text)
+              ? h("div", { className: "dga-planVerdict" },
+                  h("b", null, planResult.verdict.band),
+                  h("span", null, planResult.verdict.text))
               : null,
             planResult.advice && planResult.advice.length
               ? h("ul", { className: "dga-planAdvice" }, planResult.advice.map(function (line) { return h("li", { key: line }, line); }))

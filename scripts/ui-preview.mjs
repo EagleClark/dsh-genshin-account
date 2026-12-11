@@ -205,7 +205,7 @@ const planImported = {
 const planFixture = planMod
   ? {
       ...planMod.plan({
-        fates: 120,
+        fates: Number(process.env.PREVIEW_FATES) || 120,
         steps: [
           { pool: 'character', copies: 1 },
           { pool: 'character', copies: 1 },
