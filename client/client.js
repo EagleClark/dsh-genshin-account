@@ -2877,6 +2877,9 @@ function chanceBarColor(p) {
   return "var(--dga-red)";
 }
 
+/** AI 推演暂未想清楚，先隐藏入口；能力保留在代码里，改天再开。 */
+var AI_PLAN_ENABLED = false;
+
 function GachaTab(props) {
     var a = props.analysis;
     var busy = props.busy;
@@ -3106,7 +3109,7 @@ function GachaTab(props) {
         })),
       h("div", { className: "dga-fileRow", style: { marginTop: 8 } },
         h("button", { className: "dga-btn", onClick: addPlanStep }, "+ 添加目标")),
-      h("div", { className: "dga-planMode" },
+      AI_PLAN_ENABLED ? h("div", { className: "dga-planMode" },
         h("button", {
           className: "dga-btn" + (planMode === "prob" ? " dga-btn-primary" : ""),
           onClick: function () { setPlanMode("prob"); },
@@ -3114,8 +3117,8 @@ function GachaTab(props) {
         h("button", {
           className: "dga-btn" + (planMode === "ai" ? " dga-btn-primary" : ""),
           onClick: function () { setPlanMode("ai"); },
-        }, "AI 推演")),
-        planMode === "ai"
+        }, "AI 推演")) : null,
+        AI_PLAN_ENABLED && planMode === "ai"
         ? h("div", { className: "dga-planAiPanel" },
             h("div", { className: "dga-planRow", style: { marginTop: 0 } },
               h("label", { className: "dga-label" }, "模型"),
