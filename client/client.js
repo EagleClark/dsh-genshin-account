@@ -296,7 +296,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     ".dga-planStat span{display:block;margin-top:2px;font-size:11.5px;color:var(--dsw-alias-label-tertiary)}",
     ".dga-planLegend{margin:10px 0 0;font-size:11.5px;line-height:1.65;color:var(--dsw-alias-label-tertiary)}",
     ".dga-cost{margin-top:14px;padding-top:12px;border-top:1px solid var(--dsw-alias-border-l2)}",
-    ".dga-costHead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}",
+    ".dga-costHead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}",
     ".dga-costHead b{font-size:12.5px;color:var(--dsw-alias-label-primary)}",
     ".dga-costToggle{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--dsw-alias-label-tertiary);cursor:pointer}",
     ".dga-costRow{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:5px 0;font-size:12px;color:var(--dsw-alias-label-secondary)}",
@@ -3004,7 +3004,7 @@ function GachaTab(props) {
     React.useEffect(function () {
       if (planMode === "ai") loadModels();
     }, [planMode]);
-    var costDoubleState = React.useState(false);
+    var costDoubleState = React.useState(true);
     var costDouble = costDoubleState[0], setCostDouble = costDoubleState[1];
     var costResultState = React.useState(null);
     var costResult = costResultState[0], setCostResult = costResultState[1];
@@ -3015,7 +3015,7 @@ function GachaTab(props) {
       var cancelled = false;
       setCostBusy(true);
       postJson("/gacha/cost", JSON.stringify({
-        targets: [planResult.all.p95, planResult.all.worstCase],
+        targets: [Math.round(planResult.all.expected), planResult.all.p95, planResult.all.worstCase],
         currentFates: planInput.fates,
         doubleFirst: costDouble,
       }))
@@ -3287,7 +3287,7 @@ function GachaTab(props) {
               costResult && costResult.length
                 ? costResult.map(function (item, index) {
                     return h("div", { className: "dga-costRow", key: index },
-                      h("span", { className: "dga-costLabel" }, index === 0 ? "95% 把握线" : "保底必得"),
+                      h("span", { className: "dga-costLabel" }, ["平均需要", "95% 把握线", "保底必得"][index] || "保底必得"),
                       h("span", { className: "dga-costGems" },
                         item.neededPulls + " 抽 · " + item.gems.toLocaleString("zh-CN") + " 原石"),
                       h("b", { className: "dga-costMoney" }, "¥" + item.cost.toLocaleString("zh-CN")),

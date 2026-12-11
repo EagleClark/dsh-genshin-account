@@ -259,13 +259,24 @@ const aiPlanFixture = planMod
   : { ok: false, error: 'preview needs LOCAL=1' }
 const costMod = LOCAL ? await import('../lib/cost.js') : null
 const costFixture = costMod
-  ? {
-      ok: true,
-      results: [
-        costMod.estimateCost({ pulls: 330, currentFates: 120, doubleFirst: Boolean(process.env.PREVIEW_DOUBLE) }),
-        costMod.estimateCost({ pulls: 437, currentFates: 120, doubleFirst: Boolean(process.env.PREVIEW_DOUBLE) }),
-      ],
-    }
+  ? (() => {
+      const fates = Number(process.env.PREVIEW_FATES) || 120
+      const previewPlan = planMod.plan({
+        fates,
+        steps: [
+          { pool: 'character', copies: 1 },
+          { pool: 'character', copies: 1 },
+          { pool: 'weapon', copies: 1 },
+        ],
+        character: planImported.character,
+        weapon: planImported.weapon,
+      })
+      const pulls = [Math.round(previewPlan.all.expected), previewPlan.all.p95, previewPlan.all.worstCase]
+      return {
+        ok: true,
+        results: pulls.map((target) => costMod.estimateCost({ pulls: target, currentFates: fates, doubleFirst: true })),
+      }
+    })()
   : { ok: false, error: 'preview needs LOCAL=1' }
 const fixtures = {
   '/gacha/cost': costFixture,
