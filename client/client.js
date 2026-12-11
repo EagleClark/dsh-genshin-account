@@ -295,6 +295,16 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     ".dga-planStat b{display:block;font-size:22px;font-weight:650;letter-spacing:-0.01em;color:var(--dsw-alias-label-primary);font-variant-numeric:tabular-nums}",
     ".dga-planStat span{display:block;margin-top:2px;font-size:11.5px;color:var(--dsw-alias-label-tertiary)}",
     ".dga-planLegend{margin:10px 0 0;font-size:11.5px;line-height:1.65;color:var(--dsw-alias-label-tertiary)}",
+    ".dga-planMode{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 0}",
+    ".dga-planAiPanel{margin-top:12px}",
+    ".dga-planCands{display:flex;flex-direction:column;gap:8px}",
+    ".dga-planCand{padding:10px 12px;border-radius:10px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1)}",
+    ".dga-planCand-on{border-color:var(--dga-gold);background:color-mix(in srgb, var(--dga-gold) 8%, transparent)}",
+    ".dga-planCandTop{display:flex;align-items:center;gap:8px;justify-content:space-between}",
+    ".dga-planCandTop b{font-size:13px;color:var(--dsw-alias-label-primary)}",
+    ".dga-planCandBadge{font-size:11px;color:var(--dga-gold);border:1px solid var(--dga-gold);border-radius:999px;padding:1px 8px}",
+    ".dga-planCandNums{display:flex;gap:16px;flex-wrap:wrap;margin:6px 0 8px;font-size:12px;color:var(--dsw-alias-label-tertiary)}",
+    ".dga-planCandNums b{color:var(--dsw-alias-label-primary)}",
     ".dga-planStages{display:flex;flex-direction:column;gap:9px;margin-top:14px;padding-top:13px;border-top:1px solid var(--dsw-alias-border-l2)}",
     ".dga-planStage{display:grid;grid-template-columns:minmax(132px,1.1fr) 1fr 84px;gap:12px;align-items:center;font-size:12px}",
     ".dga-planStageName{display:flex;align-items:center;gap:8px;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
@@ -2909,6 +2919,60 @@ function GachaTab(props) {
     var planResultState = React.useState(null);
     var planResult = planResultState[0], setPlanResult = planResultState[1];
     var planTimerRef = React.useRef(null);
+    var planModeState = React.useState("prob");
+    var planMode = planModeState[0], setPlanMode = planModeState[1];
+    var aiCandState = React.useState([]);
+    var aiCandidates = aiCandState[0], setAiCandidates = aiCandState[1];
+    var aiPickState = React.useState(null);
+    var aiPick = aiPickState[0], setAiPick = aiPickState[1];
+    var aiLoadingState = React.useState(false);
+    var aiLoading = aiLoadingState[0], setAiLoading = aiLoadingState[1];
+    function useCandidate(candidate) {
+      if (!candidate) return;
+      setPlanInput(function (previous) {
+        var next = Object.assign({}, previous);
+        next.steps = candidate.steps.map(function (step) {
+          return { pool: step.pool, copies: step.copies };
+        });
+        return next;
+      });
+      setPlanMode("prob");
+    }
+    React.useEffect(function () {
+      if (planMode !== "ai") return undefined;
+      var cancelled = false;
+      setAiLoading(true);
+      setAiPick(null);
+      setAiCandidates([]);
+      var payload = function (ai) {
+        return JSON.stringify({
+          fates: planInput.fates,
+          weaponFate: planInput.weaponFate,
+          steps: planInput.steps,
+          ai: ai,
+        });
+      };
+      postJson("/gacha/ai-plan", payload(false))
+        .then(function (data) {
+          if (!cancelled && data && data.ok) setAiCandidates(data.candidates || []);
+          return postJson("/gacha/ai-plan", payload(true));
+        })
+        .then(function (data) {
+          if (cancelled || !data) return;
+          if (data.candidates) setAiCandidates(data.candidates);
+          if (data.ai) setAiPick(data.ai);
+          if (data.aiError) setAiPick(data.aiError);
+        })
+        .catch(function (failure) {
+          if (!cancelled) setAiPick("AI 推演失败：" + String(failure && failure.message ? failure.message : failure));
+        })
+        .then(function () {
+          if (!cancelled) setAiLoading(false);
+        });
+      return function () { cancelled = true; };
+    }, [planMode, planInput.fates, planInput.weaponFate, JSON.stringify(planInput.steps)]);
+
+
     var aiTextState = React.useState("");
     var aiText = aiTextState[0], setAiText = aiTextState[1];
     var aiBusyState = React.useState(false);
@@ -3050,7 +3114,46 @@ function GachaTab(props) {
         })),
       h("div", { className: "dga-fileRow", style: { marginTop: 8 } },
         h("button", { className: "dga-btn", onClick: addPlanStep }, "+ 添加目标")),
-      planResult
+      h("div", { className: "dga-planMode" },
+        h("button", {
+          className: "dga-btn" + (planMode === "prob" ? " dga-btn-primary" : ""),
+          onClick: function () { setPlanMode("prob"); },
+        }, "概率模式"),
+        h("button", {
+          className: "dga-btn" + (planMode === "ai" ? " dga-btn-primary" : ""),
+          onClick: function () { setPlanMode("ai"); },
+        }, "AI 推演"),
+        planMode === "ai" && aiLoading ? h("span", { className: "dga-hint", style: { margin: 0 } }, "正在生成候选…") : null),
+
+      planMode === "ai"
+        ? h("div", { className: "dga-planAiPanel" },
+            aiCandidates.length
+              ? h("div", { className: "dga-planCands" },
+                  aiCandidates.map(function (candidate) {
+                    var picked = aiPick && aiPick.pick === candidate.id;
+                    return h("div", { className: "dga-planCand" + (picked ? " dga-planCand-on" : ""), key: candidate.id },
+                      h("div", { className: "dga-planCandTop" },
+                        h("b", null, candidate.id + " · " + candidate.label),
+                        picked ? h("span", { className: "dga-planCandBadge" }, "AI 推荐") : null),
+                      h("div", { className: "dga-planCandNums" },
+                        h("span", null, "全部达成 ", h("b", null, formatChance(candidate.p))),
+                        h("span", null, "最坏 ", h("b", null, candidate.worstCase + " 抽"))),
+                      h("button", { className: "dga-btn dga-btnGhost", onClick: function () { useCandidate(candidate); } }, "用这个方案"));
+                  }))
+              : null,
+            aiPick && aiPick.why
+              ? h("div", { className: "dga-planVerdict" },
+                  h("b", null, "AI 推荐 " + aiPick.pick),
+                  h("span", null, aiPick.why + (aiPick.risk ? " 风险：" + aiPick.risk : "")))
+              : null,
+            typeof aiPick === "string"
+              ? h("p", { className: "dga-hint", style: { margin: 0 } }, aiPick)
+              : null,
+            !aiCandidates.length && !aiLoading
+              ? h("p", { className: "dga-hint", style: { margin: 0 } }, "暂无候选，请先填写目标与预算。")
+              : null)
+        : null,
+      planMode === "prob" && planResult
         ? h("div", { className: "dga-planResult" },
             h("div", { className: "dga-planStats" },
               h("div", { className: "dga-planStat" },

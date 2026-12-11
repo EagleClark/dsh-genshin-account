@@ -220,7 +220,25 @@ const planFixture = planMod
       imported: planImported,
     }
   : { ok: false, error: 'preview needs LOCAL=1' }
+const aiPlanFixture = planMod
+  ? {
+      ok: true,
+      candidates: planMod.buildCandidates({
+        fates: Number(process.env.PREVIEW_FATES) || 120,
+        steps: [
+          { pool: 'character', copies: 1 },
+          { pool: 'character', copies: 1 },
+          { pool: 'weapon', copies: 1 },
+        ],
+        character: planImported.character,
+        weapon: planImported.weapon,
+      }),
+      imported: planImported,
+      ai: { pick: 'B', why: '先保两个 0 命，武器当赠品更踏实。', risk: '武器池可能一分不剩。' },
+    }
+  : { ok: false, error: 'preview needs LOCAL=1' }
 const fixtures = {
+  '/gacha/ai-plan': aiPlanFixture,
   '/gacha/plan': planFixture,
   '/state': state,
   '/summary': summary,

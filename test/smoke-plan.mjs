@@ -2,7 +2,7 @@
  * 抽卡推演：多目标、按优先级、带当前保底状态的预算推演。
  *   node test/smoke-plan.mjs
  */
-import { plan, verdict, characterCopyCost, weaponCopyCost, cdf, convolve, formatPercent } from '../lib/gacha-plan.js'
+import { plan, verdict, characterCopyCost, weaponCopyCost, cdf, convolve, formatPercent, buildCandidates, validateAiPick } from '../lib/gacha-plan.js'
 
 const fails = []
 const check = (name, condition, detail) => {
@@ -85,6 +85,26 @@ check('向下取整不会出现 100.0%', formatPercent(0.9999999) !== '100.0%' &
 check('预算达到最坏情况时恰好 100%', plan({ fates: 200, steps: [{ pool: 'weapon', copies: 1 }], weapon: { pity: 40, fatePoints: 0 } }).all.p === 1)
 check('预算达到最坏时每一步也是 100%', (() => { const r = plan({ fates: 437, steps: [{ pool: 'character', copies: 1 }, { pool: 'character', copies: 1 }, { pool: 'weapon', copies: 1 }], character: { pity: 33, guaranteed: true }, weapon: { pity: 40, fatePoints: 0 } }); return r.all.p === 1 && r.stages.every((s) => s.p === 1) })())
 check('预算不足时最后一步仍不是 100%', (() => { const r = plan({ fates: 400, steps: [{ pool: 'character', copies: 1 }, { pool: 'character', copies: 1 }, { pool: 'weapon', copies: 1 }], character: { pity: 33, guaranteed: true }, weapon: { pity: 40, fatePoints: 0 } }); return r.stages[r.stages.length - 1].p < 1 })())
+check('候选按步数裁剪', (() => {
+  const cs = buildCandidates({ fates: 240, steps: [{ pool: 'character', copies: 1 }, { pool: 'character', copies: 1 }, { pool: 'weapon', copies: 1 }], character: { pity: 33, guaranteed: true }, weapon: { pity: 40, fatePoints: 0 } })
+  return cs.length >= 2 && cs[0].label === '全部目标' && cs[0].keep === 3
+})())
+check('候选概率单调不减', (() => {
+  const cs = buildCandidates({ fates: 120, steps: [{ pool: 'character', copies: 1 }, { pool: 'character', copies: 1 }, { pool: 'weapon', copies: 1 }] })
+  return cs.every((c, i) => i === 0 || c.p >= cs[i - 1].p - 1e-12)
+})())
+check('校验合法推荐', (() => {
+  const cs = buildCandidates({ fates: 240, steps: [{ pool: 'character', copies: 1 }] })
+  return Boolean(validateAiPick(cs, { pick: cs[0].id, why: '先保住这一金。', risk: '后面没了。' }))
+})())
+check('拒绝不存在的方案', (() => {
+  const cs = buildCandidates({ fates: 240, steps: [{ pool: 'character', copies: 1 }] })
+  return validateAiPick(cs, { pick: 'Z', why: 'x', risk: '' }) === null
+})())
+check('拒绝编造百分比', (() => {
+  const cs = buildCandidates({ fates: 240, steps: [{ pool: 'character', copies: 1 }] })
+  return validateAiPick(cs, { pick: cs[0].id, why: '有 55% 把握。', risk: '' }) === null
+})())
 check('空目标报错', plan({ fates: 100, steps: [] }).ok === false)
 
 if (fails.length) {
