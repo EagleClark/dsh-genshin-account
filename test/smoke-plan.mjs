@@ -1,0 +1,76 @@
+/**
+ * 抽卡推演：多目标、按优先级、带当前保底状态的预算推演。
+ *   node test/smoke-plan.mjs
+ */
+import { plan, verdict, characterCopyCost, weaponCopyCost, cdf, convolve } from '../lib/gacha-plan.js'
+
+const fails = []
+const check = (name, condition, detail) => {
+  if (!condition) fails.push(name + (detail ? ' :: ' + detail : ''))
+}
+
+const sum = (pmf) => [...pmf.values()].reduce((a, b) => a + b, 0)
+const approx = (a, b, tol = 1e-6) => Math.abs(a - b) <= tol
+
+// 成本分布本身是概率分布
+const one = characterCopyCost(0, false)
+check('角色单金分布归一', approx(sum(one), 1, 1e-3), String(sum(one)))
+const weaponOne = weaponCopyCost(0, 0)
+check('武器单金分布归一', approx(sum(weaponOne), 1, 1e-3), String(sum(weaponOne)))
+check('卷积归一', approx(sum(convolve(one, one)), 1, 1e-3))
+
+// 大保底：90 抽内必出
+const guaranteed = plan({ fates: 90, steps: [{ pool: 'character', copies: 1 }], character: { pity: 0, guaranteed: true } })
+check('大保底 90 抽必出', guaranteed.all.p > 0.999, String(guaranteed.all.p))
+check('小保底 90 抽不是必出', plan({ fates: 90, steps: [{ pool: 'character', copies: 1 }] }).all.p < 0.99)
+
+// 预算单调性
+const p0 = plan({ fates: 0, steps: [{ pool: 'character', copies: 1 }] }).all.p
+const p80 = plan({ fates: 80, steps: [{ pool: 'character', copies: 1 }] }).all.p
+const p200 = plan({ fates: 200, steps: [{ pool: 'character', copies: 1 }] }).all.p
+check('0 抽为 0', p0 === 0, String(p0))
+check('预算越多概率越高', p0 <= p80 && p80 <= p200 && p200 > 0.99, [p0, p80, p200].join(','))
+
+// 多目标：阶段概率不增，全部目标不高于最后一阶段
+const steps = [
+  { pool: 'character', copies: 1 },
+  { pool: 'character', copies: 1 },
+  { pool: 'weapon', copies: 1 },
+  { pool: 'character', copies: 2 },
+]
+const multi = plan({ fates: 300, steps, character: { pity: 40, guaranteed: true }, weapon: { pity: 10, fatePoints: 1 } })
+check('阶段概率递减', multi.stages.every((stage, i) => i === 0 || stage.p <= multi.stages[i - 1].p + 1e-9), JSON.stringify(multi.stages.map((s) => s.p)))
+check('最后一步等于全部', approx(multi.stages[multi.stages.length - 1].p, multi.all.p, 1e-9))
+check('期望与分位递增', multi.all.expected <= multi.all.median && multi.all.median <= multi.all.p80 && multi.all.p80 <= multi.all.p95)
+
+// 复制目标 = 逐个卷积
+const twice = convolve(characterCopyCost(0, false), characterCopyCost(0, false))
+const twoCopies = plan({ fates: 400, steps: [{ pool: 'character', copies: 2 }] })
+check('两金目标等于两次卷积', approx(twoCopies.all.p, cdf(twice, 400), 1e-6))
+
+// 武器定轨：满命定 80 抽内必出
+const fateTwo = plan({ fates: 80, steps: [{ pool: 'weapon', copies: 1 }], weapon: { pity: 0, fatePoints: 2 } })
+check('定轨满值 80 抽必出', fateTwo.all.p > 0.999, String(fateTwo.all.p))
+check('定轨 0 不是必出', plan({ fates: 80, steps: [{ pool: 'weapon', copies: 1 }] }).all.p < 0.9)
+
+// 评价分档
+const bands = [
+  [0, '空手'],
+  [0.05, '痴心妄想'],
+  [0.3, '悬'],
+  [0.55, '五五开'],
+  [0.8, '有戏'],
+  [0.97, '稳当'],
+]
+check('评价分档覆盖', bands.every(([p, band]) => verdict(p).band === band), bands.map(([p]) => p + ':' + verdict(p).band).join(','))
+check('同样输入同样文案', verdict(0.05).text === verdict(0.05).text)
+
+// 空目标报错
+check('空目标报错', plan({ fates: 100, steps: [] }).ok === false)
+
+if (fails.length) {
+  console.error('FAILED:\n - ' + fails.join('\n - '))
+  process.exitCode = 1
+} else {
+  console.log('gacha plan: ' + (9 + bands.length) + ' checks passed')
+}

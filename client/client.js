@@ -283,6 +283,21 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     ".dga-fileRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}",
     ".dga-divider{border:0;border-top:1px solid var(--dga-line);margin:12px 0 10px}",
     ".dga-actionRow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0 4px}",
+    ".dga-inputSm{width:auto;min-width:96px;flex:0 0 auto}",
+    ".dga-planRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}",
+    ".dga-planList{display:flex;flex-direction:column}",
+    ".dga-planIndex{width:18px;text-align:center;font-size:12px;color:var(--dsw-alias-label-tertiary);font-weight:600}",
+    ".dga-btnGhost{padding:4px 8px;min-width:0;font-size:12px}",
+    ".dga-planResult{margin-top:14px;padding-top:12px;border-top:1px solid var(--dsw-alias-border-l2)}",
+    ".dga-planStats{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:12px}",
+    ".dga-planStat{display:flex;flex-direction:column;gap:2px}",
+    ".dga-planStat b{font-size:18px;font-weight:650;color:var(--dsw-alias-label-primary)}",
+    ".dga-planStat span{font-size:11.5px;color:var(--dsw-alias-label-tertiary)}",
+    ".dga-planStages{display:flex;flex-direction:column;gap:6px}",
+    ".dga-planStage{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:var(--dsw-alias-label-secondary)}",
+    ".dga-planStage b{color:var(--dsw-alias-label-primary);font-weight:600}",
+    ".dga-planVerdict{margin:12px 0 0;font-size:13px;font-weight:600;color:var(--dga-gold)}",
+    ".dga-planAdvice{margin:8px 0 0;padding-left:18px;font-size:12px;line-height:1.7;color:var(--dsw-alias-label-tertiary)}",
     ".dga-guideInner{padding:10px 12px;margin:12px 0 0}",
     ".dga-guideInner .dga-fileRow{margin-top:4px}",
     ".dga-path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--dsw-alias-label-tertiary);word-break:break-all}",
@@ -2827,6 +2842,147 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
         });
     }
 
+    var planState = React.useState({
+      fates: 120,
+      weaponFate: 0,
+      steps: [
+        { pool: "character", copies: 1 },
+        { pool: "character", copies: 1 },
+        { pool: "weapon", copies: 1 },
+      ],
+    });
+    var planInput = planState[0], setPlanInput = planState[1];
+    var planResultState = React.useState(null);
+    var planResult = planResultState[0], setPlanResult = planResultState[1];
+    var planTimerRef = React.useRef(null);
+    function patchPlan(patch) {
+      setPlanInput(function (previous) {
+        var next = Object.assign({}, previous);
+        if (patch.fates != null) next.fates = Math.max(0, Math.min(9999, Math.floor(Number(patch.fates) || 0)));
+        if (patch.weaponFate != null) next.weaponFate = Number(patch.weaponFate);
+        if (patch.steps) next.steps = patch.steps;
+        return next;
+      });
+    }
+    function movePlanStep(index, delta) {
+      var next = planInput.steps.slice();
+      var to = index + delta;
+      if (to < 0 || to >= next.length) return;
+      var item = next.splice(index, 1)[0];
+      next.splice(to, 0, item);
+      patchPlan({ steps: next });
+    }
+    function removePlanStep(index) {
+      if (planInput.steps.length <= 1) return;
+      patchPlan({ steps: planInput.steps.filter(function (_, i) { return i !== index; }) });
+    }
+    function addPlanStep() {
+      patchPlan({ steps: planInput.steps.concat([{ pool: "character", copies: 1 }]) });
+    }
+    function setStep(index, key, value) {
+      var next = planInput.steps.map(function (step, i) {
+        if (i !== index) return step;
+        var copy = Object.assign({}, step);
+        copy[key] = value;
+        if (key === "pool") copy.copies = 1;
+        return copy;
+      });
+      patchPlan({ steps: next });
+    }
+    React.useEffect(function () {
+      if (planTimerRef.current) clearTimeout(planTimerRef.current);
+      planTimerRef.current = setTimeout(function () {
+        postJson("/gacha/plan", JSON.stringify({
+          fates: planInput.fates,
+          weaponFate: planInput.weaponFate,
+          steps: planInput.steps,
+        }))
+          .then(function (data) { setPlanResult(data && data.ok ? data : data || null); })
+          .catch(function () { setPlanResult(null); });
+      }, 250);
+      return function () { if (planTimerRef.current) clearTimeout(planTimerRef.current); };
+    }, [planInput.fates, planInput.weaponFate, JSON.stringify(planInput.steps)]);
+
+    var characterGoals = [0, 1, 2, 3, 4, 5, 6].map(function (n) {
+      return { value: n + 1, label: n + " 命（" + (n + 1) + " 金）" };
+    });
+    var weaponGoals = [1, 2, 3, 4, 5].map(function (n) {
+      return { value: n, label: n + " 把（" + n + " 金）" };
+    });
+    var planCard = h("div", { className: "dga-block" },
+      h("div", { className: "dga-secRow" },
+        h("div", { className: "dga-sec" }, "抽卡推演"),
+        planResult && planResult.verdict
+          ? h("span", { className: "dga-panelMeta" }, planResult.verdict.band + " · " + (planResult.all.p * 100).toFixed(1) + "%")
+          : null),
+      h("p", { className: "dga-hint", style: { marginTop: 0 } },
+        "按优先级往下排：先保住上面的目标，再考虑下面的。当前垫抽与大小保底会自动带入，纠缠之缘和武器定轨次数需要你手动填。"),
+      h("div", { className: "dga-planRow" },
+        h("label", { className: "dga-label" }, "剩余纠缠"),
+        h("input", {
+          className: "dga-input dga-inputSm",
+          type: "number",
+          min: 0,
+          value: planInput.fates,
+          onChange: function (event) { patchPlan({ fates: event.target.value }); },
+        }),
+        h("label", { className: "dga-label" }, "武器定轨"),
+        h("select", {
+          className: "dga-input dga-inputSm",
+          value: planInput.weaponFate,
+          onChange: function (event) { patchPlan({ weaponFate: Number(event.target.value) }); },
+        }, [0, 1, 2].map(function (n) { return h("option", { key: n, value: n }, n + " 次"); }))),
+      h("div", { className: "dga-planList" },
+        planInput.steps.map(function (step, index) {
+          return h("div", { className: "dga-planRow", key: index },
+            h("span", { className: "dga-planIndex" }, String(index + 1)),
+            h("select", {
+              className: "dga-input dga-inputSm",
+              value: step.pool,
+              onChange: function (event) { setStep(index, "pool", event.target.value); },
+            },
+              h("option", { value: "character" }, "角色池"),
+              h("option", { value: "weapon" }, "武器池")),
+            h("select", {
+              className: "dga-input dga-inputSm",
+              value: step.copies,
+              onChange: function (event) { setStep(index, "copies", Number(event.target.value)); },
+            },
+              (step.pool === "weapon" ? weaponGoals : characterGoals).map(function (goal) {
+                return h("option", { key: goal.value, value: goal.value }, goal.label);
+              })),
+            h("button", { className: "dga-btn dga-btnGhost", onClick: function () { movePlanStep(index, -1); }, disabled: index === 0 }, "↑"),
+            h("button", { className: "dga-btn dga-btnGhost", onClick: function () { movePlanStep(index, 1); }, disabled: index === planInput.steps.length - 1 }, "↓"),
+            h("button", { className: "dga-btn dga-btnGhost", onClick: function () { removePlanStep(index); }, disabled: planInput.steps.length <= 1 }, "✕"));
+        })),
+      h("div", { className: "dga-fileRow", style: { marginTop: 8 } },
+        h("button", { className: "dga-btn", onClick: addPlanStep }, "+ 添加目标")),
+      planResult
+        ? h("div", { className: "dga-planResult" },
+            h("div", { className: "dga-planStats" },
+              h("div", { className: "dga-planStat" },
+                h("b", null, (planResult.all.p * 100).toFixed(1) + "%"),
+                h("span", null, "全部达成")),
+              h("div", { className: "dga-planStat" },
+                h("b", null, Math.round(planResult.all.expected) + " 抽"),
+                h("span", null, "期望")),
+              h("div", { className: "dga-planStat" },
+                h("b", null, planResult.all.p95 + " 抽"),
+                h("span", null, "95% 线"))),
+            h("div", { className: "dga-planStages" },
+              planResult.stages.map(function (stage) {
+                return h("div", { className: "dga-planStage", key: stage.index },
+                  h("span", null, "第 " + (stage.index + 1) + " 步 · " + (stage.pool === "weapon" ? "武器池" : "角色池") + " " + stage.copies + " 金"),
+                  h("b", null, (stage.p * 100).toFixed(1) + "%"));
+              })),
+            planResult.verdict
+              ? h("p", { className: "dga-planVerdict" }, "「" + planResult.verdict.band + "」" + planResult.verdict.text)
+              : null,
+            planResult.advice && planResult.advice.length
+              ? h("ul", { className: "dga-planAdvice" }, planResult.advice.map(function (line) { return h("li", { key: line }, line); }))
+              : null)
+        : null);
+
     var manual = h("div", { className: "dga-block" },
       h("div", { className: "dga-actionRow", style: { margin: "2px 0 16px" } },
         h("button", {
@@ -2982,6 +3138,8 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
         })),
         h("p", { className: "dga-hint" },
           "「已垫」= 这个池子自上一个五星之后又抽了多少次。90 抽为硬保底，74 抽之后进入软保底（概率明显提高）。大小保底是另一回事：角色池五星有 50% 是当期 UP 角色，歪了之后下一颗必出 UP，这颗就叫「大保底」；武器池的这个比例是 75%（五星有 75% 是两把 UP 武器之一）。")),
+
+      planCard,
 
       a.monthly.length
         ? h("div", { className: "dga-block" },

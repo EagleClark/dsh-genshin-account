@@ -191,7 +191,27 @@ const character = local
     : null
 
 if (process.env.PREVIEW_DEBUG) console.log('gacha fixture:', gacha && gacha.ok, gacha && gacha.analysis && gacha.analysis.total)
+const planMod = LOCAL ? await import('../lib/gacha-plan.js') : null
+const planBuckets = (gacha && gacha.analysis && gacha.analysis.banners) || []
+const planChar = planBuckets.find((b) => b.pool === 'character')
+const planWeapon = planBuckets.find((b) => b.pool === 'weapon')
+const planFixture = planMod
+  ? planMod.plan({
+      fates: 120,
+      steps: [
+        { pool: 'character', copies: 1 },
+        { pool: 'character', copies: 1 },
+        { pool: 'weapon', copies: 1 },
+      ],
+      character: {
+        pity: planChar ? planChar.sinceFive : 0,
+        guaranteed: Boolean(planChar && planChar.guarantee && planChar.guarantee.next === 'big'),
+      },
+      weapon: { pity: planWeapon ? planWeapon.sinceFive : 0, fatePoints: 0 },
+    })
+  : { ok: false, error: 'preview needs LOCAL=1' }
 const fixtures = {
+  '/gacha/plan': planFixture,
   '/state': state,
   '/summary': summary,
   '/weapons': weapons,
