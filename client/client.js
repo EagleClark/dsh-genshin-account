@@ -304,6 +304,9 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     ".dga-planStageP{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;color:var(--dsw-alias-label-primary);white-space:nowrap}",
     ".dga-planVerdict{display:flex;gap:8px;align-items:baseline;margin-top:14px;padding:10px 12px;border-radius:10px;border-left:3px solid var(--dga-gold);background:color-mix(in srgb, var(--dga-gold) 9%, transparent);font-size:12.5px;line-height:1.6;color:var(--dsw-alias-label-secondary)}",
     ".dga-planVerdict b{color:var(--dga-gold);font-size:13px;flex:0 0 auto}",
+    ".dga-planAi{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}",
+    ".dga-planAiText{margin:0;font-size:12.5px;line-height:1.6;color:var(--dsw-alias-label-secondary)}",
+    ".dga-planAiText b{color:var(--dga-gold);margin-right:4px}",
     ".dga-planAdvice{margin:11px 0 0;padding-left:16px;font-size:12px;line-height:1.75;color:var(--dsw-alias-label-tertiary)}",
     ".dga-planAdvice li{margin:2px 0}",
     ".dga-banner{margin:10px 20px 0;padding:8px 12px;border-radius:10px;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l2);color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.7;white-space:pre-wrap}",
@@ -2906,6 +2909,34 @@ function GachaTab(props) {
     var planResultState = React.useState(null);
     var planResult = planResultState[0], setPlanResult = planResultState[1];
     var planTimerRef = React.useRef(null);
+    var aiTextState = React.useState("");
+    var aiText = aiTextState[0], setAiText = aiTextState[1];
+    var aiBusyState = React.useState(false);
+    var aiBusy = aiBusyState[0], setAiBusy = aiBusyState[1];
+    var aiErrorState = React.useState("");
+    var aiError = aiErrorState[0], setAiError = aiErrorState[1];
+    function requestAiComment() {
+      setAiBusy(true);
+      setAiText("");
+      setAiError("");
+      postJson("/gacha/comment", JSON.stringify({
+        fates: planInput.fates,
+        weaponFate: planInput.weaponFate,
+        steps: planInput.steps,
+      }))
+        .then(function (data) {
+          if (data && data.ok && data.text) setAiText(data.text);
+          else setAiError((data && data.error) || "AI 点评失败");
+        })
+        .catch(function (failure) {
+          setAiError("AI 点评失败：" + String(failure && failure.message ? failure.message : failure));
+        })
+        .then(function () { setAiBusy(false); });
+    }
+    React.useEffect(function () {
+      setAiText("");
+      setAiError("");
+    }, [planInput.fates, planInput.weaponFate, JSON.stringify(planInput.steps)]);
     function patchPlan(patch) {
       setPlanInput(function (previous) {
         var next = Object.assign({}, previous);
@@ -3056,6 +3087,11 @@ function GachaTab(props) {
                   h("b", null, planResult.verdict.band),
                   h("span", null, planResult.verdict.text))
               : null,
+            h("div", { className: "dga-planAi" },
+              h("button", { className: "dga-btn dga-btnGhost", onClick: requestAiComment, disabled: aiBusy },
+                aiBusy ? "AI 正在想…" : "让 AI 说两句"),
+              aiText ? h("p", { className: "dga-planAiText" }, h("b", null, "AI"), " ", aiText) : null,
+              aiError ? h("p", { className: "dga-hint", style: { margin: 0 } }, aiError) : null),
             planResult.advice && planResult.advice.length
               ? h("ul", { className: "dga-planAdvice" }, planResult.advice.map(function (line) { return h("li", { key: line }, line); }))
               : null)

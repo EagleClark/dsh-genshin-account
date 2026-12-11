@@ -63,7 +63,8 @@ const bands = [
   [0.3, '悬'],
   [0.55, '五五开'],
   [0.8, '有戏'],
-  [0.97, '稳当'],
+  [0.97, '差一口气'],
+  [0.9999, '稳当'],
 ]
 check('评价分档覆盖', bands.every(([p, band]) => verdict(p).band === band), bands.map(([p]) => p + ':' + verdict(p).band).join(','))
 check('极小概率不判为零', plan({ fates: 3, steps: [{ pool: 'character', copies: 1 }, { pool: 'character', copies: 1 }, { pool: 'weapon', copies: 1 }] }).all.p > 0)

@@ -135,7 +135,7 @@ const call = main.call
 
 // --- config schema ---------------------------------------------------------
 const schemaKeys = Object.keys(Config.dict || {})
-check('config only carries login and gacha settings', schemaKeys.every((k) => k.startsWith('miyoushe') || ['cacheSeconds', 'gamePath', 'gachaUrl'].includes(k)), schemaKeys.join(','))
+check('config only carries known settings', schemaKeys.every((k) => k.startsWith('miyoushe') || ['cacheSeconds', 'gamePath', 'gachaUrl', 'commentProvider', 'commentModel'].includes(k)), schemaKeys.join(','))
 check('config dropped the GOOD path', !schemaKeys.includes('goodPath'), schemaKeys.join(','))
 check('config dropped Enka', !schemaKeys.includes('enkaUid') && !schemaKeys.includes('enkaBase'), schemaKeys.join(','))
 check('config dropped the browser-capture path', !schemaKeys.includes('miyousheJsonPath'), schemaKeys.join(','))
@@ -188,7 +188,8 @@ check('sync returns the link it used for backfill', readFileSync(new URL('../lib
 
 check('gacha tool mentions big/small pity', readFileSync(new URL('../lib/index.js', import.meta.url), 'utf8').includes('下次大保底'), 'tool text')
 
-check('routes mounted', routePaths.length === 22, routePaths.join(','))
+check('routes mounted', routePaths.length === 23, routePaths.join(','))
+check('comment route exists', routePaths.includes('/dsh-genshin-account/gacha/comment'), routePaths.join(','))
 check('plan route exists', routePaths.includes('/dsh-genshin-account/gacha/plan'), routePaths.join(','))
 check('cache reset route exists', routePaths.includes('/dsh-genshin-account/gacha/reset-cache'), routePaths.join(','))
 check('role detection route exists', routePaths.includes('/dsh-genshin-account/login/roles'), routePaths.join(','))
