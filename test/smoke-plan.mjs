@@ -82,6 +82,8 @@ check('99.999% 也显示 99.99%', formatPercent(0.999999) === '99.99%')
 check('8.57% 不被进位', formatPercent(0.0857) === '8.57%')
 check('向下取整不会出现 100.0%', formatPercent(0.9999999) !== '100.0%' && formatPercent(0.9999999) !== '100%')
 check('预算达到最坏情况时恰好 100%', plan({ fates: 200, steps: [{ pool: 'weapon', copies: 1 }], weapon: { pity: 40, fatePoints: 0 } }).all.p === 1)
+check('预算达到最坏时每一步也是 100%', (() => { const r = plan({ fates: 437, steps: [{ pool: 'character', copies: 1 }, { pool: 'character', copies: 1 }, { pool: 'weapon', copies: 1 }], character: { pity: 33, guaranteed: true }, weapon: { pity: 40, fatePoints: 0 } }); return r.all.p === 1 && r.stages.every((s) => s.p === 1) })())
+check('预算不足时最后一步仍不是 100%', (() => { const r = plan({ fates: 400, steps: [{ pool: 'character', copies: 1 }, { pool: 'character', copies: 1 }, { pool: 'weapon', copies: 1 }], character: { pity: 33, guaranteed: true }, weapon: { pity: 40, fatePoints: 0 } }); return r.stages[r.stages.length - 1].p < 1 })())
 check('空目标报错', plan({ fates: 100, steps: [] }).ok === false)
 
 if (fails.length) {
