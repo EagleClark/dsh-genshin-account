@@ -257,7 +257,18 @@ const aiPlanFixture = planMod
       model: 'preview',
     }
   : { ok: false, error: 'preview needs LOCAL=1' }
+const costMod = LOCAL ? await import('../lib/cost.js') : null
+const costFixture = costMod
+  ? {
+      ok: true,
+      results: [
+        costMod.estimateCost({ pulls: 330, currentFates: 120, doubleFirst: Boolean(process.env.PREVIEW_DOUBLE) }),
+        costMod.estimateCost({ pulls: 437, currentFates: 120, doubleFirst: Boolean(process.env.PREVIEW_DOUBLE) }),
+      ],
+    }
+  : { ok: false, error: 'preview needs LOCAL=1' }
 const fixtures = {
+  '/gacha/cost': costFixture,
   '/gacha/models': { ok: true, providers: [{ id: 'preview', name: '预览模型', models: [{ id: 'preview', name: 'preview-model' }] }], current: { provider: 'preview', model: 'preview' } },
   '/gacha/ai-plan': aiPlanFixture,
   '/gacha/plan': planFixture,

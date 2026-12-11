@@ -295,6 +295,15 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     ".dga-planStat b{display:block;font-size:22px;font-weight:650;letter-spacing:-0.01em;color:var(--dsw-alias-label-primary);font-variant-numeric:tabular-nums}",
     ".dga-planStat span{display:block;margin-top:2px;font-size:11.5px;color:var(--dsw-alias-label-tertiary)}",
     ".dga-planLegend{margin:10px 0 0;font-size:11.5px;line-height:1.65;color:var(--dsw-alias-label-tertiary)}",
+    ".dga-cost{margin-top:14px;padding-top:12px;border-top:1px solid var(--dsw-alias-border-l2)}",
+    ".dga-costHead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}",
+    ".dga-costHead b{font-size:12.5px;color:var(--dsw-alias-label-primary)}",
+    ".dga-costToggle{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--dsw-alias-label-tertiary);cursor:pointer}",
+    ".dga-costRow{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:5px 0;font-size:12px;color:var(--dsw-alias-label-secondary)}",
+    ".dga-costLabel{min-width:84px;color:var(--dsw-alias-label-tertiary)}",
+    ".dga-costGems{color:var(--dsw-alias-label-tertiary)}",
+    ".dga-costMoney{font-size:15px;color:var(--dga-gold);font-variant-numeric:tabular-nums}",
+    ".dga-costDetail{flex-basis:100%;font-size:11.5px;color:var(--dsw-alias-label-tertiary)}",
     ".dga-planMode{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 0}",
     ".dga-planAiPanel{margin-top:12px}",
     ".dga-planCands{display:flex;flex-direction:column;gap:8px}",
@@ -2995,6 +3004,33 @@ function GachaTab(props) {
     React.useEffect(function () {
       if (planMode === "ai") loadModels();
     }, [planMode]);
+    var costDoubleState = React.useState(false);
+    var costDouble = costDoubleState[0], setCostDouble = costDoubleState[1];
+    var costResultState = React.useState(null);
+    var costResult = costResultState[0], setCostResult = costResultState[1];
+    var costBusyState = React.useState(false);
+    var costBusy = costBusyState[0], setCostBusy = costBusyState[1];
+    React.useEffect(function () {
+      if (!planResult || !planResult.ok || planMode !== "prob") return undefined;
+      var cancelled = false;
+      setCostBusy(true);
+      postJson("/gacha/cost", JSON.stringify({
+        targets: [planResult.all.p95, planResult.all.worstCase],
+        currentFates: planInput.fates,
+        doubleFirst: costDouble,
+      }))
+        .then(function (data) {
+          if (!cancelled && data && data.ok) setCostResult(data.results || []);
+        })
+        .catch(function () {
+          if (!cancelled) setCostResult(null);
+        })
+        .then(function () {
+          if (!cancelled) setCostBusy(false);
+        });
+      return function () { cancelled = true; };
+    }, [planResult, costDouble, planInput.fates]);
+
 
     function patchPlan(patch) {
       setPlanInput(function (previous) {
@@ -3235,6 +3271,37 @@ function GachaTab(props) {
               h("div", { className: "dga-planStat" },
                 h("b", { title: "理论上限：每一步都吃满保底所需的抽数" }, planResult.all.worstCase + " 抽"),
                 h("span", null, "最坏情况"))),
+            h("div", { className: "dga-cost" },
+              h("div", { className: "dga-costHead" },
+                h("b", null, "氪金估算"),
+                h("label", { className: "dga-costToggle" },
+                  h("input", {
+                    type: "checkbox",
+                    checked: costDouble,
+                    onChange: function (event) { setCostDouble(event.target.checked); },
+                  }),
+                  h("span", null, "首充双倍还在（每档首次各一次）"))),
+              costBusy && !costResult
+                ? h("p", { className: "dga-hint" }, "正在计算最优充值组合…")
+                : null,
+              costResult && costResult.length
+                ? costResult.map(function (item, index) {
+                    return h("div", { className: "dga-costRow", key: index },
+                      h("span", { className: "dga-costLabel" }, index === 0 ? "95% 把握线" : "保底必得"),
+                      h("span", { className: "dga-costGems" },
+                        item.neededPulls + " 抽 · " + item.gems.toLocaleString("zh-CN") + " 原石"),
+                      h("b", { className: "dga-costMoney" }, "¥" + item.cost.toLocaleString("zh-CN")),
+                      item.breakdown.length
+                        ? h("span", { className: "dga-costDetail" },
+                            item.breakdown.map(function (part) {
+                              return part.name + " ×" + part.count;
+                            }).join(" + "))
+                        : null);
+                  })
+                : null,
+              costResult && costResult.length && costResult[0].note
+                ? h("p", { className: "dga-hint" }, costResult[0].note)
+                : null),
             h("p", { className: "dga-planLegend" },
               "「平均需要」是按各种运气加权平均的结果，不是保证值；「95% 把握线」表示有 95% 的情况能在这个抽数内搞定。"),
             planResult.all.p < 1 && planResult.all.p >= 0.9999

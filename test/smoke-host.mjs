@@ -188,7 +188,8 @@ check('sync returns the link it used for backfill', readFileSync(new URL('../lib
 
 check('gacha tool mentions big/small pity', readFileSync(new URL('../lib/index.js', import.meta.url), 'utf8').includes('下次大保底'), 'tool text')
 
-check('routes mounted', routePaths.length === 24, routePaths.join(','))
+check('routes mounted', routePaths.length === 25, routePaths.join(','))
+check('cost estimate route exists', routePaths.includes('/dsh-genshin-account/gacha/cost'), routePaths.join(','))
 check('model directory route exists', routePaths.includes('/dsh-genshin-account/gacha/models'), routePaths.join(','))
 check('ai-plan route exists', routePaths.includes('/dsh-genshin-account/gacha/ai-plan'), routePaths.join(','))
 check('plan route exists', routePaths.includes('/dsh-genshin-account/gacha/plan'), routePaths.join(','))
