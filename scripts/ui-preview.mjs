@@ -223,21 +223,42 @@ const planFixture = planMod
 const aiPlanFixture = planMod
   ? {
       ok: true,
-      candidates: planMod.buildCandidates({
-        fates: Number(process.env.PREVIEW_FATES) || 120,
-        steps: [
-          { pool: 'character', copies: 1 },
-          { pool: 'character', copies: 1 },
-          { pool: 'weapon', copies: 1 },
-        ],
-        character: planImported.character,
-        weapon: planImported.weapon,
-      }),
-      imported: planImported,
-      ai: { pick: 'B', why: '先保两个 0 命，武器当赠品更踏实。', risk: '武器池可能一分不剩。' },
+      fates: Number(process.env.PREVIEW_FATES) || 240,
+      steps: [
+        { pool: 'character', copies: 1 },
+        { pool: 'character', copies: 1 },
+        { pool: 'weapon', copies: 1 },
+      ],
+      analysis: (() => {
+        const result = planMod.plan({
+          fates: Number(process.env.PREVIEW_FATES) || 240,
+          steps: [
+            { pool: 'character', copies: 1 },
+            { pool: 'character', copies: 1 },
+          ],
+          character: planImported.character,
+          weapon: planImported.weapon,
+        })
+        return {
+          p: result.all.p,
+          expected: result.all.expected,
+          p95: result.all.p95,
+          worstCase: result.all.worstCase,
+          stages: result.stages,
+        }
+      })(),
+      comment: '先保两个 0 命，武器当赠品更踏实。',
+      risk: '武器池可能一分不剩。',
+      trace: [
+        { fates: 240, steps: [{ pool: 'character', copies: 1 }, { pool: 'character', copies: 1 }, { pool: 'weapon', copies: 1 }], p: 0.678, worstCase: 437 },
+        { fates: 240, steps: [{ pool: 'character', copies: 1 }, { pool: 'character', copies: 1 }], p: 1, worstCase: 237 },
+      ],
+      provider: 'preview',
+      model: 'preview',
     }
   : { ok: false, error: 'preview needs LOCAL=1' }
 const fixtures = {
+  '/gacha/models': { ok: true, providers: [{ id: 'preview', name: '预览模型', models: [{ id: 'preview', name: 'preview-model' }] }], current: { provider: 'preview', model: 'preview' } },
   '/gacha/ai-plan': aiPlanFixture,
   '/gacha/plan': planFixture,
   '/state': state,

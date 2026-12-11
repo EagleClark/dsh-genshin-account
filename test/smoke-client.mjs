@@ -492,7 +492,7 @@ check('wish history explains how to get the link', clientSource.includes('祈愿
 check('wish history reads the game cache itself', clientSource.includes('自动读取游戏缓存') && clientSource.includes('webCaches'), 'cache guidance missing')
 check('wish history takes a pasted url as fallback', clientSource.includes('用这段链接同步'), 'manual sync button missing')
 check('planner has an AI strategy mode', clientSource.includes('AI 推演') && clientSource.includes('/gacha/ai-plan'), 'ai mode missing')
-check('planner can ask the model for a comment', clientSource.includes('让 AI 说两句') && clientSource.includes('/gacha/comment'), 'ai comment missing')
+check('planner can pick a model and run ai plan', clientSource.includes('开始推演') && clientSource.includes('/gacha/models') && clientSource.includes('/gacha/ai-plan'), 'ai plan trigger missing')
 check('gacha page can reset the game cache', clientSource.includes('重置游戏祈愿缓存') && clientSource.includes('resetGameCache'), 'reset control missing')
 check('stale keys are explained as a reused link', clientSource.includes('游戏复用了过期 authkey'), 'reuse explanation missing')
 check('game requirement is stated', clientSource.includes('没装游戏的电脑上无法自动读取'), 'requirement hint missing')

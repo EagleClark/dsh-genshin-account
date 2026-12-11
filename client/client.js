@@ -2921,17 +2921,68 @@ function GachaTab(props) {
     var planTimerRef = React.useRef(null);
     var planModeState = React.useState("prob");
     var planMode = planModeState[0], setPlanMode = planModeState[1];
-    var aiCandState = React.useState([]);
-    var aiCandidates = aiCandState[0], setAiCandidates = aiCandState[1];
-    var aiPickState = React.useState(null);
-    var aiPick = aiPickState[0], setAiPick = aiPickState[1];
-    var aiLoadingState = React.useState(false);
-    var aiLoading = aiLoadingState[0], setAiLoading = aiLoadingState[1];
-    function useCandidate(candidate) {
-      if (!candidate) return;
+    var aiModelsState = React.useState({ providers: [], current: null, error: "" });
+    var aiModels = aiModelsState[0], setAiModels = aiModelsState[1];
+    var aiChoiceState = React.useState("");
+    var aiChoice = aiChoiceState[0], setAiChoice = aiChoiceState[1];
+    var aiBusyState = React.useState(false);
+    var aiBusy = aiBusyState[0], setAiBusy = aiBusyState[1];
+    var aiResultState = React.useState(null);
+    var aiResult = aiResultState[0], setAiResult = aiResultState[1];
+    function modelLabel(provider, model) {
+      var hit = (aiModels.providers || []).find(function (item) { return item.id === provider; });
+      var modelHit = hit && (hit.models || []).find(function (item) { return item.id === model; });
+      return (hit ? hit.name : provider) + " · " + (modelHit ? modelHit.name : model);
+    }
+    function chooseModel(value) {
+      setAiChoice(value);
+      var parts = String(value || "").split("::");
+      if (parts.length === 2) {
+        persist({ commentProvider: parts[0], commentModel: parts[1] }).catch(function () {});
+      }
+    }
+    function loadModels() {
+      getJson("/gacha/models")
+        .then(function (data) {
+          if (!data || data.ok === false) {
+            setAiModels({ providers: [], current: null, error: (data && data.error) || "读取模型列表失败" });
+            return;
+          }
+          var providers = data.providers || [];
+          setAiModels({ providers: providers, current: data.current || null, error: "" });
+          if (!aiChoice) {
+            var current = data.current && data.current.provider && data.current.model ? data.current : null;
+            var first = providers[0] && providers[0].models[0] ? { provider: providers[0].id, model: providers[0].models[0].id } : null;
+            var pick = current || first;
+            if (pick) setAiChoice(pick.provider + "::" + pick.model);
+          }
+        })
+        .catch(function (failure) {
+          setAiModels({ providers: [], current: null, error: String(failure && failure.message ? failure.message : failure) });
+        });
+    }
+    function startAiPlan() {
+      if (!aiChoice) return;
+      var parts = aiChoice.split("::");
+      setAiBusy(true);
+      setAiResult(null);
+      postJson("/gacha/ai-plan", JSON.stringify({
+        fates: planInput.fates,
+        weaponFate: planInput.weaponFate,
+        steps: planInput.steps,
+        provider: parts[0],
+        model: parts[1],
+      }))
+        .then(function (data) { setAiResult(data || { ok: false, error: "没有返回" }); })
+        .catch(function (failure) { setAiResult({ ok: false, error: String(failure && failure.message ? failure.message : failure) }); })
+        .then(function () { setAiBusy(false); });
+    }
+    function applyAiPlan() {
+      if (!aiResult || !aiResult.ok) return;
       setPlanInput(function (previous) {
         var next = Object.assign({}, previous);
-        next.steps = candidate.steps.map(function (step) {
+        next.fates = aiResult.fates;
+        next.steps = (aiResult.steps || []).map(function (step) {
           return { pool: step.pool, copies: step.copies };
         });
         return next;
@@ -2939,68 +2990,9 @@ function GachaTab(props) {
       setPlanMode("prob");
     }
     React.useEffect(function () {
-      if (planMode !== "ai") return undefined;
-      var cancelled = false;
-      setAiLoading(true);
-      setAiPick(null);
-      setAiCandidates([]);
-      var payload = function (ai) {
-        return JSON.stringify({
-          fates: planInput.fates,
-          weaponFate: planInput.weaponFate,
-          steps: planInput.steps,
-          ai: ai,
-        });
-      };
-      postJson("/gacha/ai-plan", payload(false))
-        .then(function (data) {
-          if (!cancelled && data && data.ok) setAiCandidates(data.candidates || []);
-          return postJson("/gacha/ai-plan", payload(true));
-        })
-        .then(function (data) {
-          if (cancelled || !data) return;
-          if (data.candidates) setAiCandidates(data.candidates);
-          if (data.ai) setAiPick(data.ai);
-          if (data.aiError) setAiPick(data.aiError);
-        })
-        .catch(function (failure) {
-          if (!cancelled) setAiPick("AI 推演失败：" + String(failure && failure.message ? failure.message : failure));
-        })
-        .then(function () {
-          if (!cancelled) setAiLoading(false);
-        });
-      return function () { cancelled = true; };
-    }, [planMode, planInput.fates, planInput.weaponFate, JSON.stringify(planInput.steps)]);
+      if (planMode === "ai") loadModels();
+    }, [planMode]);
 
-
-    var aiTextState = React.useState("");
-    var aiText = aiTextState[0], setAiText = aiTextState[1];
-    var aiBusyState = React.useState(false);
-    var aiBusy = aiBusyState[0], setAiBusy = aiBusyState[1];
-    var aiErrorState = React.useState("");
-    var aiError = aiErrorState[0], setAiError = aiErrorState[1];
-    function requestAiComment() {
-      setAiBusy(true);
-      setAiText("");
-      setAiError("");
-      postJson("/gacha/comment", JSON.stringify({
-        fates: planInput.fates,
-        weaponFate: planInput.weaponFate,
-        steps: planInput.steps,
-      }))
-        .then(function (data) {
-          if (data && data.ok && data.text) setAiText(data.text);
-          else setAiError((data && data.error) || "AI 点评失败");
-        })
-        .catch(function (failure) {
-          setAiError("AI 点评失败：" + String(failure && failure.message ? failure.message : failure));
-        })
-        .then(function () { setAiBusy(false); });
-    }
-    React.useEffect(function () {
-      setAiText("");
-      setAiError("");
-    }, [planInput.fates, planInput.weaponFate, JSON.stringify(planInput.steps)]);
     function patchPlan(patch) {
       setPlanInput(function (previous) {
         var next = Object.assign({}, previous);
@@ -3122,35 +3114,83 @@ function GachaTab(props) {
         h("button", {
           className: "dga-btn" + (planMode === "ai" ? " dga-btn-primary" : ""),
           onClick: function () { setPlanMode("ai"); },
-        }, "AI 推演"),
-        planMode === "ai" && aiLoading ? h("span", { className: "dga-hint", style: { margin: 0 } }, "正在生成候选…") : null),
-
-      planMode === "ai"
+        }, "AI 推演")),
+        planMode === "ai"
         ? h("div", { className: "dga-planAiPanel" },
-            aiCandidates.length
-              ? h("div", { className: "dga-planCands" },
-                  aiCandidates.map(function (candidate) {
-                    var picked = aiPick && aiPick.pick === candidate.id;
-                    return h("div", { className: "dga-planCand" + (picked ? " dga-planCand-on" : ""), key: candidate.id },
-                      h("div", { className: "dga-planCandTop" },
-                        h("b", null, candidate.id + " · " + candidate.label),
-                        picked ? h("span", { className: "dga-planCandBadge" }, "AI 推荐") : null),
-                      h("div", { className: "dga-planCandNums" },
-                        h("span", null, "全部达成 ", h("b", null, formatChance(candidate.p))),
-                        h("span", null, "最坏 ", h("b", null, candidate.worstCase + " 抽"))),
-                      h("button", { className: "dga-btn dga-btnGhost", onClick: function () { useCandidate(candidate); } }, "用这个方案"));
+            h("div", { className: "dga-planRow", style: { marginTop: 0 } },
+              h("label", { className: "dga-label" }, "模型"),
+              h("select", {
+                className: "dga-input",
+                style: { flex: "1 1 260px" },
+                value: aiChoice,
+                onChange: function (event) { chooseModel(event.target.value); },
+              },
+                h("option", { value: "" }, "选择模型…"),
+                (aiModels.providers || []).map(function (provider) {
+                  return h("optgroup", { key: provider.id, label: provider.name },
+                    (provider.models || []).map(function (model) {
+                      return h("option", { key: provider.id + "::" + model.id, value: provider.id + "::" + model.id }, model.name);
+                    }));
+                })),
+              h("button", {
+                className: "dga-btn dga-btn-primary",
+                onClick: startAiPlan,
+                disabled: aiBusy || !aiChoice,
+              }, aiBusy ? "推演中…" : "开始推演")),
+            aiModels.error
+              ? h("p", { className: "dga-hint" }, aiModels.error)
+              : h("p", { className: "dga-hint" },
+                  "AI 会把你的目标拆成候选方案，逐个调用本地引擎算概率，最多试 4 套，然后给出最终建议。数字全部来自本地计算。"),
+            aiBusy
+              ? h("p", { className: "dga-hint" }, "正在评估候选方案，通常需要十几秒。")
+              : null,
+            aiResult && aiResult.ok
+              ? h("div", { className: "dga-planResult" },
+                  h("div", { className: "dga-planStats" },
+                    h("div", { className: "dga-planStat" },
+                      h("b", null, formatChance(aiResult.analysis.p)),
+                      h("span", null, "全部达成")),
+                    h("div", { className: "dga-planStat" },
+                      h("b", null, Math.round(aiResult.analysis.expected) + " 抽"),
+                      h("span", null, "平均需要")),
+                    h("div", { className: "dga-planStat" },
+                      h("b", null, aiResult.analysis.p95 + " 抽"),
+                      h("span", null, "95% 把握线")),
+                    h("div", { className: "dga-planStat" },
+                      h("b", null, aiResult.analysis.worstCase + " 抽"),
+                      h("span", null, "最坏情况"))),
+                  h("p", { className: "dga-planLegend" },
+                    "AI 的最终方案：预算 " + aiResult.fates + " 抽 · " +
+                      aiResult.steps.map(function (step) {
+                        return (step.pool === "weapon" ? "武器池" : "角色池") + " " + step.copies + " 金";
+                      }).join(" → ")),
+                  aiResult.trace && aiResult.trace.length
+                    ? h("ul", { className: "dga-planAdvice" },
+                        aiResult.trace.map(function (item, index) {
+                          return h("li", { key: index },
+                            "AI 第 " + (index + 1) + " 次试算：" + item.fates + " 抽 · " +
+                              (item.steps || []).map(function (step) {
+                                return (step.pool === "weapon" ? "武器池" : "角色池") + step.copies + " 金";
+                              }).join(" → ") + " → " + formatChance(item.p) + "，最坏 " + item.worstCase + " 抽");
+                        }))
+                    : null,
+                  aiResult.comment
+                    ? h("div", { className: "dga-planVerdict" },
+                        h("b", null, "AI"),
+                        h("span", null, aiResult.comment + (aiResult.risk ? " 风险：" + aiResult.risk : "")))
+                    : null,
+                  h("div", { className: "dga-planAi" },
+                    h("button", { className: "dga-btn", onClick: applyAiPlan }, "应用此方案")))
+              : null,
+            aiResult && aiResult.ok === false
+              ? h("p", { className: "dga-hint" }, aiResult.error || "推演失败")
+              : null,
+            aiResult && aiResult.trace && aiResult.ok === false && aiResult.trace.length
+              ? h("ul", { className: "dga-planAdvice" },
+                  aiResult.trace.map(function (item, index) {
+                    return h("li", { key: index },
+                      "已试算：" + item.fates + " 抽 → " + formatChance(item.p) + "，最坏 " + item.worstCase + " 抽");
                   }))
-              : null,
-            aiPick && aiPick.why
-              ? h("div", { className: "dga-planVerdict" },
-                  h("b", null, "AI 推荐 " + aiPick.pick),
-                  h("span", null, aiPick.why + (aiPick.risk ? " 风险：" + aiPick.risk : "")))
-              : null,
-            typeof aiPick === "string"
-              ? h("p", { className: "dga-hint", style: { margin: 0 } }, aiPick)
-              : null,
-            !aiCandidates.length && !aiLoading
-              ? h("p", { className: "dga-hint", style: { margin: 0 } }, "暂无候选，请先填写目标与预算。")
               : null)
         : null,
       planMode === "prob" && planResult
@@ -3164,13 +3204,12 @@ function GachaTab(props) {
                 h("span", null, "平均需要")),
               h("div", { className: "dga-planStat" },
                 h("b", { title: "95% 把握线：有 95% 的概率在这个抽数内完成，运气差会超过" }, planResult.all.p95 + " 抽"),
-                h("span", null, "95% 把握线"))),
+                h("span", null, "95% 把握线")),
+              h("div", { className: "dga-planStat" },
+                h("b", { title: "理论上限：每一步都吃满保底所需的抽数" }, planResult.all.worstCase + " 抽"),
+                h("span", null, "最坏情况"))),
             h("p", { className: "dga-planLegend" },
               "「平均需要」是按各种运气加权平均的结果，不是保证值；「95% 把握线」表示有 95% 的情况能在这个抽数内搞定。"),
-            planResult.all.worstCase
-              ? h("p", { className: "dga-planLegend" },
-                  "运气最差（每把都吃满保底）需要 " + planResult.all.worstCase + " 抽。")
-              : null,
             planResult.all.p < 1 && planResult.all.p >= 0.9999
               ? h("p", { className: "dga-planLegend" },
                   "概率显示 99.99% 是向下取整：没到 100% 就是没到，最坏需要 " + planResult.all.worstCase + " 抽。")
@@ -3190,11 +3229,6 @@ function GachaTab(props) {
                   h("b", null, planResult.verdict.band),
                   h("span", null, planResult.verdict.text))
               : null,
-            h("div", { className: "dga-planAi" },
-              h("button", { className: "dga-btn dga-btnGhost", onClick: requestAiComment, disabled: aiBusy },
-                aiBusy ? "AI 正在想…" : "让 AI 说两句"),
-              aiText ? h("p", { className: "dga-planAiText" }, h("b", null, "AI"), " ", aiText) : null,
-              aiError ? h("p", { className: "dga-hint", style: { margin: 0 } }, aiError) : null),
             planResult.advice && planResult.advice.length
               ? h("ul", { className: "dga-planAdvice" }, planResult.advice.map(function (line) { return h("li", { key: line }, line); }))
               : null)
