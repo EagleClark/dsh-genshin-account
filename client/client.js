@@ -2955,6 +2955,10 @@ function GachaTab(props) {
           : null),
       h("p", { className: "dga-hint", style: { marginTop: 0 } },
         "按优先级往下排：先保住上面的目标，再考虑下面的。当前垫抽与大小保底会自动带入，纠缠之缘和武器定轨次数需要你手动填。"),
+      planInput.steps.some(function (step) { return step.pool === "weapon"; })
+        ? h("p", { className: "dga-hint" },
+            "武器池按定轨算：命定值 0/1/2；出到的五星如果不是目标就 +1，满 2 之后下一把必是目标。")
+        : null,
       planResult && planResult.imported
         ? h("p", { className: "dga-hint" },
             "已带入：角色池 " + planResult.imported.character.pity + " 垫 · " +
