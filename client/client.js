@@ -304,6 +304,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     ".dga-costGems{color:var(--dsw-alias-label-tertiary)}",
     ".dga-costMoney{font-size:15px;color:var(--dga-gold);font-variant-numeric:tabular-nums}",
     ".dga-costDetail{flex-basis:100%;font-size:11.5px;color:var(--dsw-alias-label-tertiary)}",
+    ".dga-planCheck{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--dsw-alias-label-secondary);cursor:pointer}",
     ".dga-planMode{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 0}",
     ".dga-planAiPanel{margin-top:12px}",
     ".dga-planCands{display:flex;flex-direction:column;gap:8px}",
@@ -2931,6 +2932,34 @@ function GachaTab(props) {
     var planResultState = React.useState(null);
     var planResult = planResultState[0], setPlanResult = planResultState[1];
     var planTimerRef = React.useRef(null);
+    var pityEditState = React.useState({ characterPity: null, characterGuaranteed: null, weaponPity: null });
+    var pityEdit = pityEditState[0], setPityEdit = pityEditState[1];
+    function patchPity(patch) {
+      setPityEdit(function (previous) {
+        return Object.assign({}, previous, patch);
+      });
+    }
+    function resetPity() {
+      setPityEdit({ characterPity: null, characterGuaranteed: null, weaponPity: null });
+    }
+    function effectivePity(which) {
+      if (pityEdit[which === "character" ? "characterPity" : "weaponPity"] != null) {
+        return pityEdit[which === "character" ? "characterPity" : "weaponPity"];
+      }
+      if (planResult && planResult.real) return planResult.real[which].pity;
+      if (planResult && planResult.imported) return planResult.imported[which].pity;
+      return 0;
+    }
+    function effectiveBig() {
+      if (pityEdit.characterGuaranteed != null) return pityEdit.characterGuaranteed;
+      if (planResult && planResult.real) return planResult.real.character.guaranteed;
+      if (planResult && planResult.imported) return planResult.imported.character.guaranteed;
+      return false;
+    }
+    function pityOverridden() {
+      return pityEdit.characterPity != null || pityEdit.characterGuaranteed != null || pityEdit.weaponPity != null;
+    }
+
     var planModeState = React.useState("prob");
     var planMode = planModeState[0], setPlanMode = planModeState[1];
     var aiModelsState = React.useState({ providers: [], current: null, error: "" });
@@ -3069,16 +3098,20 @@ function GachaTab(props) {
     React.useEffect(function () {
       if (planTimerRef.current) clearTimeout(planTimerRef.current);
       planTimerRef.current = setTimeout(function () {
-        postJson("/gacha/plan", JSON.stringify({
+        var payload = {
           fates: planInput.fates,
           weaponFate: planInput.weaponFate,
           steps: planInput.steps,
-        }))
+        };
+        if (pityEdit.characterPity != null) payload.characterPity = pityEdit.characterPity;
+        if (pityEdit.characterGuaranteed != null) payload.characterGuaranteed = pityEdit.characterGuaranteed;
+        if (pityEdit.weaponPity != null) payload.weaponPity = pityEdit.weaponPity;
+        postJson("/gacha/plan", JSON.stringify(payload))
           .then(function (data) { setPlanResult(data && data.ok ? data : data || null); })
           .catch(function () { setPlanResult(null); });
       }, 250);
       return function () { if (planTimerRef.current) clearTimeout(planTimerRef.current); };
-    }, [planInput.fates, planInput.weaponFate, JSON.stringify(planInput.steps)]);
+    }, [planInput.fates, planInput.weaponFate, JSON.stringify(planInput.steps), JSON.stringify(pityEdit)]);
 
     var characterGoals = [1, 2, 3, 4, 5, 6, 7].map(function (n) {
       return { value: n, label: n + " 金" };
@@ -3093,18 +3126,58 @@ function GachaTab(props) {
           ? h("span", { className: "dga-panelMeta" }, planResult.verdict.band + " · " + formatChance(planResult.all.p))
           : null),
       h("p", { className: "dga-hint", style: { marginTop: 0 } },
-        "按优先级往下排：先保住上面的目标，再考虑下面的。当前垫抽与大小保底会自动带入，纠缠之缘和武器定轨次数需要你手动填。"),
+        "按优先级往下排：先保住上面的目标，再考虑下面的。当前垫抽与大小保底会自动带入，也可以手动改，点「重置为真实数据」还原。"),
       planInput.steps.some(function (step) { return step.pool === "weapon"; })
         ? h("p", { className: "dga-hint" },
             "武器池按定轨算：命定值 0/1/2；出到的五星如果不是目标就 +1，满 2 之后下一把必是目标。")
         : null,
-      planResult && planResult.imported
-        ? h("p", { className: "dga-hint" },
-            "已带入：角色池 " + planResult.imported.character.pity + " 垫 · " +
-              (planResult.imported.character.guaranteed ? "大保底" : "小保底") +
-              "；武器池 " + planResult.imported.weapon.pity + " 垫 · 定轨 " +
-              planResult.imported.weapon.fatePoints + " 次")
-        : null,
+      h("div", { className: "dga-planRow", style: { marginTop: 2 } },
+        h("span", { className: "dga-label" }, "已垫"),
+        h("span", { className: "dga-hint", style: { margin: 0 } }, "角色池"),
+        h("input", {
+          className: "dga-input dga-inputSm",
+          type: "number",
+          min: 0,
+          max: 89,
+          style: { width: 68, minWidth: 68 },
+          value: effectivePity("character"),
+          onChange: function (event) {
+            var raw = event.target.value;
+            patchPity({ characterPity: raw === "" ? null : Math.max(0, Math.min(89, Math.floor(Number(raw) || 0))) });
+          },
+        }),
+        h("span", { className: "dga-hint", style: { margin: 0 } }, "垫"),
+        h("label", { className: "dga-planCheck" },
+          h("input", {
+            type: "checkbox",
+            checked: effectiveBig(),
+            onChange: function (event) { patchPity({ characterGuaranteed: event.target.checked }); },
+          }),
+          h("span", null, "大保底")),
+        h("span", { className: "dga-hint", style: { margin: 0 } }, "武器池"),
+        h("input", {
+          className: "dga-input dga-inputSm",
+          type: "number",
+          min: 0,
+          max: 79,
+          style: { width: 68, minWidth: 68 },
+          value: effectivePity("weapon"),
+          onChange: function (event) {
+            var raw = event.target.value;
+            patchPity({ weaponPity: raw === "" ? null : Math.max(0, Math.min(79, Math.floor(Number(raw) || 0))) });
+          },
+        }),
+        h("span", { className: "dga-hint", style: { margin: 0 } }, "垫"),
+        h("button", {
+          className: "dga-btn dga-btnGhost",
+          onClick: resetPity,
+          disabled: !pityOverridden(),
+          title: "恢复为账号里的真实垫抽与大保底状态",
+        }, "重置为真实数据"),
+        pityOverridden()
+          ? h("span", { className: "dga-hint", style: { margin: 0, color: "var(--dga-gold)" } }, "已手动调整")
+          : null),
+
       h("div", { className: "dga-planRow" },
         h("label", { className: "dga-label" }, "剩余纠缠"),
         h("input", {

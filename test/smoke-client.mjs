@@ -493,6 +493,7 @@ check('wish history reads the game cache itself', clientSource.includes('自动�
 check('wish history takes a pasted url as fallback', clientSource.includes('用这段链接同步'), 'manual sync button missing')
 check('ai strategy entry is hidden for now', clientSource.includes('var AI_PLAN_ENABLED = false') && clientSource.includes('AI_PLAN_ENABLED ? h("div", { className: "dga-planMode" }'), 'ai entry not hidden')
 check('planner can pick a model and run ai plan', clientSource.includes('开始推演') && clientSource.includes('/gacha/models') && clientSource.includes('/gacha/ai-plan'), 'ai plan trigger missing')
+check('pity is editable with a reset button', clientSource.includes('重置为真实数据') && clientSource.includes('pityEditState'), 'pity edit missing')
 check('gacha page can reset the game cache', clientSource.includes('重置游戏祈愿缓存') && clientSource.includes('resetGameCache'), 'reset control missing')
 check('stale keys are explained as a reused link', clientSource.includes('游戏复用了过期 authkey'), 'reuse explanation missing')
 check('game requirement is stated', clientSource.includes('没装游戏的电脑上无法自动读取'), 'requirement hint missing')

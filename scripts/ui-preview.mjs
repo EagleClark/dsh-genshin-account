@@ -218,6 +218,7 @@ const planFixture = planMod
         weapon: planImported.weapon,
       }),
       imported: planImported,
+      real: planImported,
     }
   : { ok: false, error: 'preview needs LOCAL=1' }
 const aiPlanFixture = planMod
