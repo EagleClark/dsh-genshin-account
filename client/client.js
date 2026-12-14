@@ -304,6 +304,12 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     ".dga-costGems{color:var(--dsw-alias-label-tertiary)}",
     ".dga-costMoney{font-size:15px;color:var(--dga-gold);font-variant-numeric:tabular-nums}",
     ".dga-costDetail{flex-basis:100%;font-size:11.5px;color:var(--dsw-alias-label-tertiary)}",
+    ".dga-pityRow{align-items:center;gap:8px;min-height:32px;margin:6px 0 2px}",
+    ".dga-pityRow .dga-inlineLabel{margin:0;line-height:1.2;font-size:12px;color:var(--dsw-alias-label-tertiary);white-space:nowrap}",
+    ".dga-pityRow .dga-inlineLabelStrong{color:var(--dsw-alias-label-secondary);font-weight:500}",
+    ".dga-pityRow .dga-input{height:32px;padding:0 8px;line-height:1.2}",
+    ".dga-pityRow .dga-planCheck{margin:0;line-height:1.2}",
+    ".dga-pityRow .dga-btn{height:30px;padding:0 10px;line-height:1}",
     ".dga-planCheck{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--dsw-alias-label-secondary);cursor:pointer}",
     ".dga-planMode{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 0}",
     ".dga-planAiPanel{margin-top:12px}",
@@ -3131,22 +3137,22 @@ function GachaTab(props) {
         ? h("p", { className: "dga-hint" },
             "武器池按定轨算：命定值 0/1/2；出到的五星如果不是目标就 +1，满 2 之后下一把必是目标。")
         : null,
-      h("div", { className: "dga-planRow", style: { marginTop: 2 } },
-        h("span", { className: "dga-label" }, "已垫"),
-        h("span", { className: "dga-hint", style: { margin: 0 } }, "角色池"),
+      h("div", { className: "dga-planRow dga-pityRow" },
+        h("span", { className: "dga-inlineLabel dga-inlineLabelStrong" }, "已垫"),
+        h("span", { className: "dga-inlineLabel" }, "角色池"),
         h("input", {
-          className: "dga-input dga-inputSm",
+          className: "dga-input",
           type: "number",
           min: 0,
           max: 89,
-          style: { width: 68, minWidth: 68 },
+          style: { width: 68 },
           value: effectivePity("character"),
           onChange: function (event) {
             var raw = event.target.value;
             patchPity({ characterPity: raw === "" ? null : Math.max(0, Math.min(89, Math.floor(Number(raw) || 0))) });
           },
         }),
-        h("span", { className: "dga-hint", style: { margin: 0 } }, "垫"),
+        h("span", { className: "dga-inlineLabel" }, "垫"),
         h("label", { className: "dga-planCheck" },
           h("input", {
             type: "checkbox",
@@ -3154,20 +3160,20 @@ function GachaTab(props) {
             onChange: function (event) { patchPity({ characterGuaranteed: event.target.checked }); },
           }),
           h("span", null, "大保底")),
-        h("span", { className: "dga-hint", style: { margin: 0 } }, "武器池"),
+        h("span", { className: "dga-inlineLabel" }, "武器池"),
         h("input", {
-          className: "dga-input dga-inputSm",
+          className: "dga-input",
           type: "number",
           min: 0,
           max: 79,
-          style: { width: 68, minWidth: 68 },
+          style: { width: 68 },
           value: effectivePity("weapon"),
           onChange: function (event) {
             var raw = event.target.value;
             patchPity({ weaponPity: raw === "" ? null : Math.max(0, Math.min(79, Math.floor(Number(raw) || 0))) });
           },
         }),
-        h("span", { className: "dga-hint", style: { margin: 0 } }, "垫"),
+        h("span", { className: "dga-inlineLabel" }, "垫"),
         h("button", {
           className: "dga-btn dga-btnGhost",
           onClick: resetPity,
@@ -3175,7 +3181,7 @@ function GachaTab(props) {
           title: "恢复为账号里的真实垫抽与大保底状态",
         }, "重置为真实数据"),
         pityOverridden()
-          ? h("span", { className: "dga-hint", style: { margin: 0, color: "var(--dga-gold)" } }, "已手动调整")
+          ? h("span", { className: "dga-inlineLabel", style: { color: "var(--dga-gold)" } }, "已手动调整")
           : null),
 
       h("div", { className: "dga-planRow" },
