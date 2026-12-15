@@ -2898,6 +2898,36 @@ function savePlanStore(value) {
 }
 
 function GachaTab(props) {
+    var exportMsgState = React.useState("");
+    var exportMsg = exportMsgState[0], setExportMsg = exportMsgState[1];
+    function exportWishes(format) {
+      setExportMsg("");
+      fetch(API + "/gacha/export?format=" + format)
+        .then(function (response) {
+          if (!response.ok) {
+            return response.json().then(
+              function (data) { throw new Error((data && data.error) || ("导出失败（" + response.status + "）")); },
+              function () { throw new Error("导出失败（" + response.status + "）"); }
+            );
+          }
+          return response.blob();
+        })
+        .then(function (blob) {
+          var url = URL.createObjectURL(blob);
+          var link = document.createElement("a");
+          link.href = url;
+          link.download = "genshin-wishes." + format;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+          setExportMsg("已导出 " + format.toUpperCase());
+        })
+        .catch(function (error) {
+          setExportMsg(String((error && error.message) || error));
+        });
+    }
+
     var a = props.analysis;
     var busy = props.busy;
     var filterState = React.useState("all");
@@ -3482,6 +3512,13 @@ function GachaTab(props) {
           onClick: props.onSync,
           disabled: busy,
         }, busy ? "读取中…" : (a && a.total ? "重新读取" : "自动读取游戏缓存")),
+        a && a.total
+          ? h("button", { className: "dga-btn dga-btnGhost", onClick: function () { exportWishes("csv"); } }, "导出 CSV")
+          : null,
+        a && a.total
+          ? h("button", { className: "dga-btn dga-btnGhost", onClick: function () { exportWishes("json"); } }, "导出 JSON")
+          : null,
+        exportMsg ? h("span", { className: "dga-hint", style: { margin: 0 } }, exportMsg) : null,
         a && a.total
           ? h("span", { className: "dga-hint", style: { margin: 0 } }, props.status || "")
           : h("span", { className: "dga-hint", style: { margin: 0 } },
