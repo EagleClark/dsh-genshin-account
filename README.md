@@ -171,7 +171,7 @@ Cookie 只存在本机，`/state` 从不回显（只回 `hasCookie: true/false`�
 - 五星记录带**六级欧非分档**与「歪」标记（常驻五星判定）
 - 图表：星级分布（横向堆叠柱）、每月抽卡量（柱 + 折线双轴）、五星出货区间（柱 + 数值标签）
 
-图表用 **Chart.js 4**（MIT）。库已内联进客户端包，不新增任何路由，也不显示第三方标识。
+图表用 **Chart.js 4**（MIT）。库不再打进客户端首屏包：首次画图时由 host 的 `/dsh-genshin-account/asset/chart.js` 按需下发，加载失败自动退回纯 CSS 版本。
 
 ---
 
@@ -239,7 +239,8 @@ node scripts/build-skill-orders.mjs
 node scripts/build-weapon-details.mjs
 node scripts/build-character-weights.mjs
 node scripts/build-element-icons.mjs   # 改了元素母图后重跑
-node scripts/inline-chart.mjs          # 升级 chart.js 后重跑
+node scripts/inline-chart.mjs          # 升级 chart.js 后重跑（生成 client/chart.umd.js）
+npm run build:client                   # 从 client/src 拼出 client/client.js
 ```
 
 游戏更新后名字缺失，重跑前四条即可，插件本身不用改。

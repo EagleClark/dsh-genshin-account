@@ -3086,12 +3086,30 @@ function GachaTab(props) {
    * Chart.js（MIT）以 UMD 形式由 host 从 /asset/chart.js 发出，
    * 页面只挂一个 <script>，不打包第三方代码。
    */
-  // Chart.js 直接内联在包里（scripts/inline-chart.mjs 生成），不依赖任何路由
+  // Chart.js 不再打进首屏包：第一次画图时从 host 的 /asset/chart.js 按需加载。
+  var chartLibPromise = null;
   function loadChartLib() {
-    var lib = ChartLib && (ChartLib.default || ChartLib);
-    if (typeof lib === "function") return Promise.resolve(lib);
-    if (window.Chart) return Promise.resolve(window.Chart);
-    return Promise.reject(new Error("Chart.js 未内联"));
+    if (typeof window !== "undefined" && window.Chart) return Promise.resolve(window.Chart);
+    if (chartLibPromise) return chartLibPromise;
+    if (typeof document === "undefined") return Promise.reject(new Error("当前环境无法加载图表库"));
+    chartLibPromise = new Promise(function (resolve, reject) {
+      var script = document.createElement("script");
+      script.src = API + "/asset/chart.js";
+      script.async = true;
+      script.onload = function () {
+        if (window.Chart) resolve(window.Chart);
+        else {
+          chartLibPromise = null;
+          reject(new Error("Chart.js 加载后不可用"));
+        }
+      };
+      script.onerror = function () {
+        chartLibPromise = null;
+        reject(new Error("Chart.js 加载失败"));
+      };
+      document.head.appendChild(script);
+    });
+    return chartLibPromise;
   }
 
   /** 主题色：Chart.js 要具体颜色值。 */

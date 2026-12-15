@@ -188,7 +188,8 @@ check('sync returns the link it used for backfill', readFileSync(new URL('../lib
 
 check('gacha tool mentions big/small pity', readFileSync(new URL('../lib/index.js', import.meta.url), 'utf8').includes('下次大保底'), 'tool text')
 
-check('routes mounted', routePaths.length === 25, routePaths.join(','))
+check('routes mounted', routePaths.length === 26, routePaths.join(','))
+check('chart asset route exists', routePaths.includes('/dsh-genshin-account/asset/chart.js'), routePaths.join(','))
 check('cost estimate route exists', routePaths.includes('/dsh-genshin-account/gacha/cost'), routePaths.join(','))
 check('model directory route exists', routePaths.includes('/dsh-genshin-account/gacha/models'), routePaths.join(','))
 check('ai-plan route exists', routePaths.includes('/dsh-genshin-account/gacha/ai-plan'), routePaths.join(','))
@@ -199,7 +200,6 @@ check('logout route exists', routePaths.includes('/dsh-genshin-account/logout'),
 check('local gacha authlink route exists', routePaths.includes('/dsh-genshin-account/gacha/authlink'), routePaths.join(','))
 check('character codex route exists', routePaths.includes('/dsh-genshin-account/characterCodex'), routePaths.join(','))
 check('weapon codex route exists', routePaths.includes('/dsh-genshin-account/weaponCodex'), routePaths.join(','))
-check('no chart asset route', !routePaths.some((p) => p.includes('chartlib') || p.includes('chart.js')), routePaths.join(','))
 
 function fakeRes() {
   return {
