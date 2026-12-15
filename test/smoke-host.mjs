@@ -191,6 +191,7 @@ check('gacha tool mentions big/small pity', readFileSync(new URL('../lib/index.j
 check('routes mounted', routePaths.length === 26, routePaths.join(','))
 check('chart asset route exists', routePaths.includes('/dsh-genshin-account/asset/chart.js'), routePaths.join(','))
 check('cost estimate route exists', routePaths.includes('/dsh-genshin-account/gacha/cost'), routePaths.join(','))
+check('gacha analysis is cached by records signature', readFileSync(new URL('../lib/index.js', import.meta.url), 'utf8').includes('function cachedAnalysis'), 'analysis cache missing')
 check('model directory route exists', routePaths.includes('/dsh-genshin-account/gacha/models'), routePaths.join(','))
 check('ai-plan route exists', routePaths.includes('/dsh-genshin-account/gacha/ai-plan'), routePaths.join(','))
 check('plan route exists', routePaths.includes('/dsh-genshin-account/gacha/plan'), routePaths.join(','))
