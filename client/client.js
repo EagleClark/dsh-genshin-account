@@ -3223,6 +3223,7 @@ function GachaTab(props) {
           min: 0,
           max: 89,
           style: { width: 68 },
+          "aria-label": "角色池已垫抽数",
           value: effectivePity("character"),
           onChange: function (event) {
             var raw = event.target.value;
@@ -3233,6 +3234,7 @@ function GachaTab(props) {
         h("label", { className: "dga-planCheck" },
           h("input", {
             type: "checkbox",
+            "aria-label": "角色池大保底",
             checked: effectiveBig(),
             onChange: function (event) { patchPity({ characterGuaranteed: event.target.checked }); },
           }),
@@ -3244,6 +3246,7 @@ function GachaTab(props) {
           min: 0,
           max: 79,
           style: { width: 68 },
+          "aria-label": "武器池已垫抽数",
           value: effectivePity("weapon"),
           onChange: function (event) {
             var raw = event.target.value;
@@ -3275,12 +3278,15 @@ function GachaTab(props) {
           className: "dga-input dga-inputSm",
           type: "number",
           min: 0,
+          step: 1,
+          "aria-label": "剩余纠缠之缘",
           value: planInput.fates,
           onChange: function (event) { patchPlan({ fates: event.target.value }); },
         }),
         h("label", { className: "dga-label" }, "武器定轨"),
         h("select", {
           className: "dga-input dga-inputSm",
+          "aria-label": "武器池定轨命定值",
           value: planInput.weaponFate,
           onChange: function (event) { patchPlan({ weaponFate: Number(event.target.value) }); },
         }, [0, 1, 2].map(function (n) { return h("option", { key: n, value: n }, n + " 次"); })),
@@ -3291,6 +3297,7 @@ function GachaTab(props) {
           min: 0,
           step: 1,
           style: { width: 96, minWidth: 96 },
+          "aria-label": "已有原石数量",
           value: currentGems,
           onChange: function (event) {
             setCurrentGems(Math.max(0, Math.min(9999999, Math.floor(Number(event.target.value) || 0))));
@@ -3302,6 +3309,7 @@ function GachaTab(props) {
             h("span", { className: "dga-planIndex" }, String(index + 1)),
             h("select", {
               className: "dga-input dga-inputSm",
+              "aria-label": "第 " + (index + 1) + " 个目标的池子",
               value: step.pool,
               onChange: function (event) { setStep(index, "pool", event.target.value); },
             },
@@ -3309,15 +3317,16 @@ function GachaTab(props) {
               h("option", { value: "weapon" }, "武器池")),
             h("select", {
               className: "dga-input dga-inputSm",
+              "aria-label": "第 " + (index + 1) + " 个目标的金数",
               value: step.copies,
               onChange: function (event) { setStep(index, "copies", Number(event.target.value)); },
             },
               (step.pool === "weapon" ? weaponGoals : characterGoals).map(function (goal) {
                 return h("option", { key: goal.value, value: goal.value }, goal.label);
               })),
-            h("button", { className: "dga-btn dga-btnGhost", onClick: function () { movePlanStep(index, -1); }, disabled: index === 0 }, "↑"),
-            h("button", { className: "dga-btn dga-btnGhost", onClick: function () { movePlanStep(index, 1); }, disabled: index === planInput.steps.length - 1 }, "↓"),
-            h("button", { className: "dga-btn dga-btnGhost", onClick: function () { removePlanStep(index); }, disabled: planInput.steps.length <= 1 }, "✕"));
+            h("button", { className: "dga-btn dga-btnGhost", "aria-label": "上移第 " + (index + 1) + " 个目标", title: "上移", onClick: function () { movePlanStep(index, -1); }, disabled: index === 0 }, "↑"),
+            h("button", { className: "dga-btn dga-btnGhost", "aria-label": "下移第 " + (index + 1) + " 个目标", title: "下移", onClick: function () { movePlanStep(index, 1); }, disabled: index === planInput.steps.length - 1 }, "↓"),
+            h("button", { className: "dga-btn dga-btnGhost", "aria-label": "删除第 " + (index + 1) + " 个目标", title: "删除", onClick: function () { removePlanStep(index); }, disabled: planInput.steps.length <= 1 }, "✕"));
         })),
       h("div", { className: "dga-fileRow", style: { marginTop: 8 } },
         h("button", { className: "dga-btn", onClick: addPlanStep }, "+ 添加目标")),
