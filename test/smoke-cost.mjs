@@ -5,7 +5,9 @@
 import { estimateCost, GEMS_PER_FATE } from '../lib/cost.js'
 
 const fails = []
+let total = 0
 const check = (name, condition, detail) => {
+  total += 1
   if (!condition) fails.push(name + (detail ? ' :: ' + detail : ''))
 }
 
@@ -32,9 +34,15 @@ check('按 10 原石/元定价', plain.cost === plain.gems / 10, plain.cost + ' 
 check('买到足够原石', plain.breakdown.reduce((sum, item) => sum + item.gems, 0) >= plain.gems, JSON.stringify(plain.breakdown))
 check('组合里没有负数/零项', plain.breakdown.every((item) => item.count > 0 && item.cost > 0), JSON.stringify(plain.breakdown))
 
+const withGems = estimateCost({ pulls: 90, currentFates: 0, currentGems: 5000, doubleFirst: false })
+check('已有原石抵扣', withGems.gems === 90 * GEMS_PER_FATE - 5000 && withGems.gemsNeeded === 90 * GEMS_PER_FATE, JSON.stringify({ gems: withGems.gems, needed: withGems.gemsNeeded }))
+check('原石已够则 0 元', estimateCost({ pulls: 10, currentFates: 0, currentGems: 5000 }).cost === 0)
+check('月卡对比按 3000 原石一张', estimateCost({ pulls: 90, currentFates: 0, currentGems: 5000 }).monthly.cards === Math.ceil(9400 / 3000), String(estimateCost({ pulls: 90, currentFates: 0, currentGems: 5000 }).monthly.cards))
+check('月卡 30 元一张', estimateCost({ pulls: 90, currentFates: 0, currentGems: 5000 }).monthly.cost === estimateCost({ pulls: 90, currentFates: 0, currentGems: 5000 }).monthly.cards * 30)
+
 if (fails.length) {
   console.error('FAILED:\n - ' + fails.join('\n - '))
   process.exitCode = 1
 } else {
-  console.log('cost estimate: 8 checks passed')
+  console.log('cost estimate: ' + total + ' checks passed')
 }

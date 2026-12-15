@@ -2979,6 +2979,11 @@ function GachaTab(props) {
     var planResultState = React.useState(null);
     var planResult = planResultState[0], setPlanResult = planResultState[1];
     var planTimerRef = React.useRef(null);
+    var gemsState = React.useState(function () {
+      var saved = loadPlanStore();
+      return saved && saved.gems != null ? Math.max(0, Math.floor(Number(saved.gems) || 0)) : 0;
+    });
+    var currentGems = gemsState[0], setCurrentGems = gemsState[1];
     var pityEditState = React.useState(function () {
       var saved = loadPlanStore();
       var pity = saved && saved.pity && typeof saved.pity === "object" ? saved.pity : {};
@@ -3098,8 +3103,8 @@ function GachaTab(props) {
     var costBusyState = React.useState(false);
     var costBusy = costBusyState[0], setCostBusy = costBusyState[1];
     React.useEffect(function () {
-      savePlanStore({ plan: planInput, pity: pityEdit, costDouble: costDouble });
-    }, [planInput, pityEdit, costDouble]);
+      savePlanStore({ plan: planInput, pity: pityEdit, costDouble: costDouble, gems: currentGems });
+    }, [planInput, pityEdit, costDouble, currentGems]);
     React.useEffect(function () {
       if (!planResult || !planResult.ok || planMode !== "prob") return undefined;
       var cancelled = false;
@@ -3107,6 +3112,7 @@ function GachaTab(props) {
       postJson("/gacha/cost", JSON.stringify({
         targets: [Math.round(planResult.all.expected), planResult.all.p95, planResult.all.worstCase],
         currentFates: planInput.fates,
+        currentGems: currentGems,
         doubleFirst: costDouble,
       }))
         .then(function (data) {
@@ -3119,7 +3125,7 @@ function GachaTab(props) {
           if (!cancelled) setCostBusy(false);
         });
       return function () { cancelled = true; };
-    }, [planResult, costDouble, planInput.fates]);
+    }, [planResult, costDouble, planInput.fates, currentGems]);
 
 
     function patchPlan(patch) {
@@ -3253,7 +3259,19 @@ function GachaTab(props) {
           className: "dga-input dga-inputSm",
           value: planInput.weaponFate,
           onChange: function (event) { patchPlan({ weaponFate: Number(event.target.value) }); },
-        }, [0, 1, 2].map(function (n) { return h("option", { key: n, value: n }, n + " 次"); }))),
+        }, [0, 1, 2].map(function (n) { return h("option", { key: n, value: n }, n + " 次"); })),
+        h("label", { className: "dga-label" }, "已有原石"),
+        h("input", {
+          className: "dga-input dga-inputSm",
+          type: "number",
+          min: 0,
+          step: 1,
+          style: { width: 96, minWidth: 96 },
+          value: currentGems,
+          onChange: function (event) {
+            setCurrentGems(Math.max(0, Math.min(9999999, Math.floor(Number(event.target.value) || 0))));
+          },
+        })),
       h("div", { className: "dga-planList" },
         planInput.steps.map(function (step, index) {
           return h("div", { className: "dga-planRow", key: index },
@@ -3430,6 +3448,10 @@ function GachaTab(props) {
                             item.breakdown.map(function (part) {
                               return part.name + " ×" + part.count;
                             }).join(" + "))
+                        : null,
+                      item.monthly && item.monthly.cards
+                        ? h("span", { className: "dga-costDetail" },
+                            "月卡对比：" + item.monthly.cards + " 张 · ¥" + item.monthly.cost + "（需每天登录领取，不计入上面的金额）")
                         : null);
                   })
                 : null,
