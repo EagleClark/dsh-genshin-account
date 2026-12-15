@@ -3099,34 +3099,11 @@ function GachaTab(props) {
           : previous.concat([index]).sort();
       });
     }
-    var costResultState = React.useState(null);
-    var costResult = costResultState[0], setCostResult = costResultState[1];
-    var costBusyState = React.useState(false);
-    var costBusy = costBusyState[0], setCostBusy = costBusyState[1];
     React.useEffect(function () {
       savePlanStore({ plan: planInput, pity: pityEdit, doublePacks: doublePacks, gems: currentGems });
     }, [planInput, pityEdit, doublePacks, currentGems]);
-    React.useEffect(function () {
-      if (!planResult || !planResult.ok || planMode !== "prob") return undefined;
-      var cancelled = false;
-      setCostBusy(true);
-      postJson("/gacha/cost", JSON.stringify({
-        targets: [Math.round(planResult.all.expected), planResult.all.p95, planResult.all.worstCase],
-        currentFates: planInput.fates,
-        currentGems: currentGems,
-        doublePacks: doublePacks,
-      }))
-        .then(function (data) {
-          if (!cancelled && data && data.ok) setCostResult(data.results || []);
-        })
-        .catch(function () {
-          if (!cancelled) setCostResult(null);
-        })
-        .then(function () {
-          if (!cancelled) setCostBusy(false);
-        });
-      return function () { cancelled = true; };
-    }, [planResult, doublePacks, planInput.fates, currentGems]);
+    var costResult = planResult && planResult.cost ? planResult.cost.targets : null;
+    var costBusy = false;
 
 
     function patchPlan(patch) {
@@ -3170,6 +3147,8 @@ function GachaTab(props) {
           fates: planInput.fates,
           weaponFate: planInput.weaponFate,
           steps: planInput.steps,
+          currentGems: currentGems,
+          doublePacks: doublePacks,
         };
         if (pityEdit.characterPity != null) payload.characterPity = pityEdit.characterPity;
         if (pityEdit.characterGuaranteed != null) payload.characterGuaranteed = pityEdit.characterGuaranteed;
@@ -3179,7 +3158,7 @@ function GachaTab(props) {
           .catch(function () { setPlanResult(null); });
       }, 250);
       return function () { if (planTimerRef.current) clearTimeout(planTimerRef.current); };
-    }, [planInput.fates, planInput.weaponFate, JSON.stringify(planInput.steps), JSON.stringify(pityEdit)]);
+    }, [planInput.fates, planInput.weaponFate, JSON.stringify(planInput.steps), JSON.stringify(pityEdit), currentGems, JSON.stringify(doublePacks)]);
 
     var characterGoals = [1, 2, 3, 4, 5, 6, 7].map(function (n) {
       return { value: n, label: n + " 金" };

@@ -11,7 +11,7 @@
  * Dev-only. Needs react + react-dom resolvable (REACT_DIR), Edge, and a running
  * host to copy payloads from.
  *
- *   REACT_DIR=%TEMP%\ga-react node scripts/ui-preview.mjs
+ *   node scripts/ui-preview.mjs（React 已列为 devDependencies；也可用 REACT_DIR 指向别处）
  */
 import { spawn } from 'node:child_process'
 import { createServer } from 'node:http'
@@ -192,6 +192,7 @@ const character = local
 
 if (process.env.PREVIEW_DEBUG) console.log('gacha fixture:', gacha && gacha.ok, gacha && gacha.analysis && gacha.analysis.total)
 const planMod = LOCAL ? await import('../lib/gacha-plan.js') : null
+const costMod = LOCAL ? await import('../lib/cost.js') : null
 const planBuckets = (gacha && gacha.analysis && gacha.analysis.banners) || []
 const planChar = planBuckets.find((b) => b.pool === 'character')
 const planWeapon = planBuckets.find((b) => b.pool === 'weapon')
@@ -219,6 +220,15 @@ const planFixture = planMod
       }),
       imported: planImported,
       real: planImported,
+      cost: costMod
+        ? {
+            targets: [
+              Math.round(planMod.plan({ fates: Number(process.env.PREVIEW_FATES) || 120, steps: process.env.PREVIEW_PLAN === 'weapon' ? [{ pool: 'weapon', copies: 1 }] : [{ pool: 'character', copies: 1 }, { pool: 'character', copies: 1 }, { pool: 'weapon', copies: 1 }], character: planImported.character, weapon: planImported.weapon }).all.expected),
+              planMod.plan({ fates: Number(process.env.PREVIEW_FATES) || 120, steps: process.env.PREVIEW_PLAN === 'weapon' ? [{ pool: 'weapon', copies: 1 }] : [{ pool: 'character', copies: 1 }, { pool: 'character', copies: 1 }, { pool: 'weapon', copies: 1 }], character: planImported.character, weapon: planImported.weapon }).all.p95,
+              planMod.plan({ fates: Number(process.env.PREVIEW_FATES) || 120, steps: process.env.PREVIEW_PLAN === 'weapon' ? [{ pool: 'weapon', copies: 1 }] : [{ pool: 'character', copies: 1 }, { pool: 'character', copies: 1 }, { pool: 'weapon', copies: 1 }], character: planImported.character, weapon: planImported.weapon }).all.worstCase,
+            ].map((target) => costMod.estimateCost({ pulls: target, currentFates: Number(process.env.PREVIEW_FATES) || 120, currentGems: 0, doublePacks: [0, 1, 2, 3, 4, 5] })),
+          }
+        : null,
     }
   : { ok: false, error: 'preview needs LOCAL=1' }
 const aiPlanFixture = planMod
@@ -258,7 +268,6 @@ const aiPlanFixture = planMod
       model: 'preview',
     }
   : { ok: false, error: 'preview needs LOCAL=1' }
-const costMod = LOCAL ? await import('../lib/cost.js') : null
 const costFixture = costMod
   ? (() => {
       const fates = Number(process.env.PREVIEW_FATES) || 120
@@ -280,7 +289,6 @@ const costFixture = costMod
     })()
   : { ok: false, error: 'preview needs LOCAL=1' }
 const fixtures = {
-  '/gacha/cost': costFixture,
   '/gacha/models': { ok: true, providers: [{ id: 'preview', name: '预览模型', models: [{ id: 'preview', name: 'preview-model' }] }], current: { provider: 'preview', model: 'preview' } },
   '/gacha/ai-plan': aiPlanFixture,
   '/gacha/plan': planFixture,
@@ -292,7 +300,7 @@ const fixtures = {
   '/character': character || { ok: false },
 }
 // --- assets -----------------------------------------------------------------
-const reactDir = process.env.REACT_DIR || join(root, 'node_modules')
+const reactDir = process.env.REACT_DIR || root
 const pick = (relative) => {
   const path = join(reactDir, 'node_modules', relative)
   if (!existsSync(path)) throw new Error('missing ' + path + ' (set REACT_DIR)')
