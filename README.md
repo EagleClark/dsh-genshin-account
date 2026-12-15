@@ -223,12 +223,12 @@ Cookie 只存在本机，`/state` 从不回显（只回 `hasCookie: true/false`�
 ## 开发
 
 ```sh
-npm test                                   # 13 个测试文件
+npm test                                   # 22 个测试文件（已含 React/jsdom，无需额外准备）
 node scripts/ui-preview.mjs                # 渲染各页签截图到临时目录
 PREVIEW_LOCAL=1 node scripts/ui-preview.mjs  # 用仓库代码现算快照
 ```
 
-预览需要 `react` / `react-dom`（放 `REACT_DIR`）与 Edge。面板要等 effect 填数据才有内容，静态渲染看不出真实排版。
+预览需要 `react` / `react-dom`（已列为 devDependencies）与 Edge。面板要等 effect 填数据才有内容，静态渲染看不出真实排版。
 
 重新生成数据（需要网络，仅开发时）：
 

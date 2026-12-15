@@ -15,8 +15,6 @@ jobs:
           node-version: 24
           cache: npm
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
-      - name: Install UI test runtime
-        run: npm install --no-save --no-audit --no-fund react@18 react-dom@18 jsdom@25
+        run: npm ci
       - name: Run tests
         run: npm test

@@ -7,7 +7,7 @@
  * script renders the registered page with the REAL React reconciler (server
  * renderer, so no DOM is needed) and fails loudly if it throws.
  *
- * Dev-only: needs `react` + `react-dom` resolvable. Point REACT_DIR at a
+ * Dev-only: needs `react` + `react-dom` resolvable (devDependencies). Point REACT_DIR at a
  * directory that has them, e.g.
  *   npm i --prefix %TEMP%\ga-react react@18 react-dom@18
  *   REACT_DIR=%TEMP%\ga-react node test/render-check.mjs
