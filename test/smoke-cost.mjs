@@ -40,6 +40,14 @@ check('原石已够则 0 元', estimateCost({ pulls: 10, currentFates: 0, curren
 check('月卡对比按 3000 原石一张', estimateCost({ pulls: 90, currentFates: 0, currentGems: 5000 }).monthly.cards === Math.ceil(9400 / 3000), String(estimateCost({ pulls: 90, currentFates: 0, currentGems: 5000 }).monthly.cards))
 check('月卡 30 元一张', estimateCost({ pulls: 90, currentFates: 0, currentGems: 5000 }).monthly.cost === estimateCost({ pulls: 90, currentFates: 0, currentGems: 5000 }).monthly.cards * 30)
 
+const allDouble = estimateCost({ pulls: 90, currentFates: 0, doublePacks: [0, 1, 2, 3, 4, 5] })
+const only648 = estimateCost({ pulls: 90, currentFates: 0, doublePacks: [5] })
+const noneDouble = estimateCost({ pulls: 90, currentFates: 0, doublePacks: [] })
+check('逐档：全双倍最便宜', allDouble.cost < only648.cost && only648.cost < noneDouble.cost, [allDouble.cost, only648.cost, noneDouble.cost].join(' / '))
+check('逐档：无可用双倍 = 无首充价', noneDouble.cost === estimateCost({ pulls: 90, currentFates: 0, doubleFirst: false }).cost)
+check('逐档：输出回传可用档位', JSON.stringify(allDouble.doublePacks) === '[0,1,2,3,4,5]' && JSON.stringify(only648.doublePacks) === '[5]', JSON.stringify(allDouble.doublePacks))
+check('逐档：越界/重复档位被清理', JSON.stringify(estimateCost({ pulls: 90, currentFates: 0, doublePacks: [5, 5, 9, -1] }).doublePacks) === '[5]')
+
 if (fails.length) {
   console.error('FAILED:\n - ' + fails.join('\n - '))
   process.exitCode = 1

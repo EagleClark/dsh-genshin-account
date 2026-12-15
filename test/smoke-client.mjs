@@ -492,6 +492,7 @@ check('wish history reads the game cache itself', clientSource.includes('自动�
 check('wish history takes a pasted url as fallback', clientSource.includes('用这段链接同步'), 'manual sync button missing')
 check('ai strategy entry is hidden for now', clientSource.includes('var AI_PLAN_ENABLED = false') && clientSource.includes('AI_PLAN_ENABLED ? h("div", { className: "dga-planMode" }'), 'ai entry not hidden')
 check('planner can pick a model and run ai plan', clientSource.includes('开始推演') && clientSource.includes('/gacha/models') && clientSource.includes('/gacha/ai-plan'), 'ai plan trigger missing')
+check('double-first is tracked per pack', clientSource.includes('doublePacksState') && clientSource.includes('toggleDoublePack'), 'per-pack double missing')
 check('plan inputs persist', clientSource.includes('PLAN_STORE_KEY') && clientSource.includes('localStorage.setItem'), 'persist missing')
 check('pity is editable with a reset button', clientSource.includes('重置为真实数据') && clientSource.includes('pityEditState'), 'pity edit missing')
 check('gacha page can reset the game cache', clientSource.includes('重置游戏祈愿缓存') && clientSource.includes('resetGameCache'), 'reset control missing')

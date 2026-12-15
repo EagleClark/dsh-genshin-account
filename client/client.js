@@ -299,6 +299,7 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
     ".dga-costHead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}",
     ".dga-costHead b{font-size:12.5px;color:var(--dsw-alias-label-primary)}",
     ".dga-costToggle{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--dsw-alias-label-tertiary);cursor:pointer}",
+    ".dga-costPack{display:flex;align-items:center;gap:3px;font-size:11.5px;color:var(--dsw-alias-label-tertiary);cursor:pointer}",
     ".dga-costRow{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:5px 0;font-size:12px;color:var(--dsw-alias-label-secondary)}",
     ".dga-costLabel{min-width:84px;color:var(--dsw-alias-label-tertiary)}",
     ".dga-costGems{color:var(--dsw-alias-label-tertiary)}",
@@ -3093,18 +3094,28 @@ function GachaTab(props) {
     React.useEffect(function () {
       if (planMode === "ai") loadModels();
     }, [planMode]);
-    var costDoubleState = React.useState(function () {
+    var doublePacksState = React.useState(function () {
       var saved = loadPlanStore();
-      return saved && saved.costDouble === false ? false : true;
+      if (saved && Array.isArray(saved.doublePacks)) {
+        return saved.doublePacks.map(Number).filter(function (index) { return Number.isInteger(index) && index >= 0 && index <= 5; });
+      }
+      return [0, 1, 2, 3, 4, 5];
     });
-    var costDouble = costDoubleState[0], setCostDouble = costDoubleState[1];
+    var doublePacks = doublePacksState[0], setDoublePacks = doublePacksState[1];
+    function toggleDoublePack(index) {
+      setDoublePacks(function (previous) {
+        return previous.indexOf(index) >= 0
+          ? previous.filter(function (item) { return item !== index; })
+          : previous.concat([index]).sort();
+      });
+    }
     var costResultState = React.useState(null);
     var costResult = costResultState[0], setCostResult = costResultState[1];
     var costBusyState = React.useState(false);
     var costBusy = costBusyState[0], setCostBusy = costBusyState[1];
     React.useEffect(function () {
-      savePlanStore({ plan: planInput, pity: pityEdit, costDouble: costDouble, gems: currentGems });
-    }, [planInput, pityEdit, costDouble, currentGems]);
+      savePlanStore({ plan: planInput, pity: pityEdit, doublePacks: doublePacks, gems: currentGems });
+    }, [planInput, pityEdit, doublePacks, currentGems]);
     React.useEffect(function () {
       if (!planResult || !planResult.ok || planMode !== "prob") return undefined;
       var cancelled = false;
@@ -3113,7 +3124,7 @@ function GachaTab(props) {
         targets: [Math.round(planResult.all.expected), planResult.all.p95, planResult.all.worstCase],
         currentFates: planInput.fates,
         currentGems: currentGems,
-        doubleFirst: costDouble,
+        doublePacks: doublePacks,
       }))
         .then(function (data) {
           if (!cancelled && data && data.ok) setCostResult(data.results || []);
@@ -3125,7 +3136,7 @@ function GachaTab(props) {
           if (!cancelled) setCostBusy(false);
         });
       return function () { cancelled = true; };
-    }, [planResult, costDouble, planInput.fates, currentGems]);
+    }, [planResult, doublePacks, planInput.fates, currentGems]);
 
 
     function patchPlan(patch) {
@@ -3426,13 +3437,16 @@ function GachaTab(props) {
             h("div", { className: "dga-cost" },
               h("div", { className: "dga-costHead" },
                 h("b", null, "氪金估算"),
-                h("label", { className: "dga-costToggle" },
-                  h("input", {
-                    type: "checkbox",
-                    checked: costDouble,
-                    onChange: function (event) { setCostDouble(event.target.checked); },
-                  }),
-                  h("span", null, "首充双倍还在（每档首次各一次）"))),
+                h("span", { className: "dga-costToggle" }, "首充双倍还在"),
+                [0, 1, 2, 3, 4, 5].map(function (index) {
+                  return h("label", { className: "dga-costPack", key: index, title: "该档首次购买的双倍是否还在" },
+                    h("input", {
+                      type: "checkbox",
+                      checked: doublePacks.indexOf(index) >= 0,
+                      onChange: function () { toggleDoublePack(index); },
+                    }),
+                    h("span", null, ["¥6", "¥30", "¥98", "¥198", "¥328", "¥648"][index]));
+                })),
               costBusy && !costResult
                 ? h("p", { className: "dga-hint" }, "正在计算最优充值组合…")
                 : null,
