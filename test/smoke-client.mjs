@@ -494,6 +494,7 @@ check('ai strategy entry is hidden for now', clientSource.includes('var AI_PLAN_
 check('planner can pick a model and run ai plan', clientSource.includes('开始推演') && clientSource.includes('/gacha/models') && clientSource.includes('/gacha/ai-plan'), 'ai plan trigger missing')
 check('stale pity override is flagged', clientSource.includes('stalePityState') && clientSource.includes('账号数据已更新'), 'stale hint missing')
 check('double-first is tracked per pack', clientSource.includes('doublePacksState') && clientSource.includes('toggleDoublePack'), 'per-pack double missing')
+check('bound roles can be refreshed and switched', clientSource.includes('读取绑定角色') && clientSource.includes('onFetchRoles') && clientSource.includes('正在切换到 UID'), 'role switch missing')
 check('gacha records can be exported', clientSource.includes('导出 CSV') && clientSource.includes('导出 JSON') && clientSource.includes('/gacha/export?format='), 'export ui missing')
 check('plan inputs persist', clientSource.includes('PLAN_STORE_KEY') && clientSource.includes('localStorage.setItem'), 'persist missing')
 check('pity is editable with a reset button', clientSource.includes('重置为真实数据') && clientSource.includes('pityEditState'), 'pity edit missing')

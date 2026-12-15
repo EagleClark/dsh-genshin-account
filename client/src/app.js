@@ -105,16 +105,22 @@
             h("button", { className: "dga-btn", onClick: props.onDetectUid, disabled: props.busy || props.uidBusy },
               props.uidBusy ? "识别中…" : "重新识别 UID"))
         : null,
-      draft.hasCookie && props.roles && props.roles.length > 1
+      draft.hasCookie
         ? h("div", { className: "dga-setRow", style: { marginTop: 8 } },
-            h("span", { className: "dga-hint", style: { margin: 0 } }, "该账号绑定 " + props.roles.length + " 个角色："),
-            props.roles.map(function (role) {
-              return h("button", {
-                key: role.uid,
-                className: "dga-btn" + (role.uid === draft.miyousheUid ? " dga-btn-primary" : ""),
-                onClick: function () { props.onPickRole(role); },
-              }, (role.nickname || "角色") + " · " + role.uid);
-            }))
+            h("button", { className: "dga-btn", onClick: props.onFetchRoles, disabled: props.busy || props.uidBusy },
+              props.uidBusy ? "读取角色中…" : (props.roles && props.roles.length ? "刷新绑定角色" : "读取绑定角色")),
+            props.roles && props.roles.length > 1
+              ? h("span", { className: "dga-hint", style: { margin: 0 } }, "共绑定 " + props.roles.length + " 个角色，点一下切换：")
+              : null,
+            props.roles && props.roles.length > 1
+              ? props.roles.map(function (role) {
+                  return h("button", {
+                    key: role.uid,
+                    className: "dga-btn" + (role.uid === draft.miyousheUid ? " dga-btn-primary" : ""),
+                    onClick: function () { props.onPickRole(role); },
+                  }, (role.nickname || "角色") + " · " + role.uid);
+                })
+              : null)
         : null);
 
     var showcaseCard = h("section", { className: "dga-card dga-setCard" },
@@ -4489,9 +4495,9 @@ function GachaTab(props) {
         .then(function () { setBusy(false); });
     }
 
-    /** 账号绑定了多个原神角色时，点一下切换（不需要手填 UID）。 */
+    /** 账号绑定多个原神角色时点一下切换：写配置并重新读取该角色的数据。 */
     function pickRole(role) {
-      if (!role) return;
+      if (!role || busy) return;
       draftEditRef.current += 1;
       setDraft(function (previous) {
         var next = Object.assign({}, previous);
@@ -4499,6 +4505,49 @@ function GachaTab(props) {
         next.miyousheServer = role.region || serverOfUid(role.uid);
         return next;
       });
+      setBusy(true);
+      showMessage("正在切换到 UID " + role.uid + "…");
+      var server = role.region || serverOfUid(role.uid);
+      persist({ miyousheUid: role.uid, miyousheServer: server, gachaUrl: "" })
+        .then(function (accepted) {
+          if (accepted === false) throw new Error("配置写入被拒绝（可能是 revision 冲突），请再点一次。");
+          // 丢掉上一个角色的界面数据，别把别人的角色/抽卡留着
+          accountUid = "";
+          charFilterMemory = { element: [], rarity: [], level: "" };
+          setSummary(null);
+          setCharacter(null);
+          setSelectedName("");
+          setDetailOpen(false);
+          setGacha(null);
+          setGachaError("");
+          gachaAutoRef.current = false;
+          setWeapons([]);
+          return loadSummary(false);
+        })
+        .then(function () {
+          showMessage("已切换到 UID " + role.uid + (role.nickname ? "（" + role.nickname + "）" : ""));
+        })
+        .catch(function (failure) {
+          showMessage("切换失败：" + String(failure && failure.message ? failure.message : failure), true);
+        })
+        .then(function () { setBusy(false); });
+    }
+
+    /** 已登录后重新拉一次绑定的原神角色（用于切换）。 */
+    function fetchRoles() {
+      if (busy) return;
+      setUidBusy(true);
+      postJson("/login/roles")
+        .then(function (data) {
+          if (!data || data.ok === false) throw new Error((data && data.error) || "没查到绑定角色");
+          var list = data.roles || [];
+          setDetectedRoles(list);
+          showMessage(list.length > 1 ? "该账号绑定 " + list.length + " 个角色，点一下即可切换" : "这个账号只绑定了一个原神角色");
+        })
+        .catch(function (failure) {
+          showMessage(String(failure && failure.message ? failure.message : failure), true);
+        })
+        .then(function () { setUidBusy(false); });
     }
 
     /** 已登录但没读到 UID 时，再查一次账号绑定的角色。 */
@@ -4858,6 +4907,7 @@ function GachaTab(props) {
         uidBusy: uidBusy,
         roles: detectedRoles,
         onPickRole: pickRole,
+        onFetchRoles: fetchRoles,
         setMiyousheUid: function (value) {
           draftEditRef.current += 1;
           setDraft(function (previous) {
