@@ -2896,6 +2896,29 @@ function chanceBarColor(p) {
 /** AI 推演暂未想清楚，先隐藏入口；能力保留在代码里，改天再开。 */
 var AI_PLAN_ENABLED = false;
 
+/** 推演输入落盘：预算、目标、垫抽覆盖、双倍勾选。失败就静默忽略（隐私模式等）。 */
+var PLAN_STORE_KEY = "dga-plan-input-v1";
+function loadPlanStore() {
+  try {
+    if (typeof localStorage === "undefined") return null;
+    var raw = localStorage.getItem(PLAN_STORE_KEY);
+    if (!raw) return null;
+    var saved = JSON.parse(raw);
+    if (!saved || typeof saved !== "object") return null;
+    return saved;
+  } catch (error) {
+    return null;
+  }
+}
+function savePlanStore(value) {
+  try {
+    if (typeof localStorage === "undefined") return;
+    localStorage.setItem(PLAN_STORE_KEY, JSON.stringify(value));
+  } catch (error) {
+    /* 存储不可用时忽略 */
+  }
+}
+
 function GachaTab(props) {
     var a = props.analysis;
     var busy = props.busy;
@@ -2925,20 +2948,46 @@ function GachaTab(props) {
         });
     }
 
-    var planState = React.useState({
-      fates: 120,
-      weaponFate: 0,
-      steps: [
-        { pool: "character", copies: 1 },
-        { pool: "character", copies: 1 },
-        { pool: "weapon", copies: 1 },
-      ],
+    var planState = React.useState(function () {
+      var saved = loadPlanStore();
+      var fallback = {
+        fates: 120,
+        weaponFate: 0,
+        steps: [
+          { pool: "character", copies: 1 },
+          { pool: "character", copies: 1 },
+          { pool: "weapon", copies: 1 },
+        ],
+      };
+      if (!saved || !saved.plan) return fallback;
+      var plan = saved.plan;
+      var steps = Array.isArray(plan.steps) && plan.steps.length
+        ? plan.steps.slice(0, 8).map(function (step) {
+            return {
+              pool: step && step.pool === "weapon" ? "weapon" : "character",
+              copies: Math.max(1, Math.min(7, Math.floor(Number(step && step.copies) || 1))),
+            };
+          })
+        : fallback.steps;
+      return {
+        fates: Math.max(0, Math.min(9999, Math.floor(Number(plan.fates) || 0))),
+        weaponFate: Math.max(0, Math.min(2, Math.floor(Number(plan.weaponFate) || 0))),
+        steps: steps,
+      };
     });
     var planInput = planState[0], setPlanInput = planState[1];
     var planResultState = React.useState(null);
     var planResult = planResultState[0], setPlanResult = planResultState[1];
     var planTimerRef = React.useRef(null);
-    var pityEditState = React.useState({ characterPity: null, characterGuaranteed: null, weaponPity: null });
+    var pityEditState = React.useState(function () {
+      var saved = loadPlanStore();
+      var pity = saved && saved.pity && typeof saved.pity === "object" ? saved.pity : {};
+      return {
+        characterPity: pity.characterPity == null ? null : Math.max(0, Math.min(89, Math.floor(Number(pity.characterPity) || 0))),
+        characterGuaranteed: pity.characterGuaranteed == null ? null : Boolean(pity.characterGuaranteed),
+        weaponPity: pity.weaponPity == null ? null : Math.max(0, Math.min(79, Math.floor(Number(pity.weaponPity) || 0))),
+      };
+    });
     var pityEdit = pityEditState[0], setPityEdit = pityEditState[1];
     function patchPity(patch) {
       setPityEdit(function (previous) {
@@ -3039,12 +3088,18 @@ function GachaTab(props) {
     React.useEffect(function () {
       if (planMode === "ai") loadModels();
     }, [planMode]);
-    var costDoubleState = React.useState(true);
+    var costDoubleState = React.useState(function () {
+      var saved = loadPlanStore();
+      return saved && saved.costDouble === false ? false : true;
+    });
     var costDouble = costDoubleState[0], setCostDouble = costDoubleState[1];
     var costResultState = React.useState(null);
     var costResult = costResultState[0], setCostResult = costResultState[1];
     var costBusyState = React.useState(false);
     var costBusy = costBusyState[0], setCostBusy = costBusyState[1];
+    React.useEffect(function () {
+      savePlanStore({ plan: planInput, pity: pityEdit, costDouble: costDouble });
+    }, [planInput, pityEdit, costDouble]);
     React.useEffect(function () {
       if (!planResult || !planResult.ok || planMode !== "prob") return undefined;
       var cancelled = false;
