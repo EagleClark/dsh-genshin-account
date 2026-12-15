@@ -84,6 +84,22 @@ check('rate limit backoff exists', readFileSync(new URL('../lib/sources/miyoushe
 check('empty records analyse to zeros', analyze({ items: [] }).total === 0)
 check('no 5★ means no average', analyze({ items: [{ id: '1', gacha_type: '301', rank_type: '3', time: '2026-01-01 00:00:00' }] }).averageFive === null)
 
+// 集录 / 溯光按期次统计、四星平均间隔
+const chronicled = analyze({
+  uid: '2',
+  items: [
+    { id: 'c1', gacha_type: '500', gacha_id: '1001', rank_type: '5', name: 'A', time: '2026-01-01 00:00:00' },
+    { id: 'c2', gacha_type: '500', gacha_id: '1001', rank_type: '4', name: 'B', time: '2026-01-02 00:00:00' },
+    { id: 'c3', gacha_type: '500', gacha_id: '1002', rank_type: '3', name: 'C', time: '2026-03-01 00:00:00' },
+    { id: 'c4', gacha_type: '500', gacha_id: '1002', rank_type: '5', name: 'D', time: '2026-03-02 00:00:00' },
+  ],
+})
+check('集录按期次分组', chronicled.periods.length === 2 &&
+  chronicled.periods[0].gacha_id === '1001' && chronicled.periods[0].pulls === 2 && chronicled.periods[0].five === 1 && chronicled.periods[0].four === 1 &&
+  chronicled.periods[1].gacha_id === '1002' && chronicled.periods[1].pulls === 2 && chronicled.periods[1].five === 1, JSON.stringify(chronicled.periods))
+check('四星平均间隔', chronicled.averageFour === 4, String(chronicled.averageFour))
+check('非 500 不计入期次', analyze({ items: [{ id: 'x', gacha_type: '301', rank_type: '3', time: '2026-01-01 00:00:00' }] }).periods.length === 0)
+
 if (fails.length) {
   console.error('\nFAILED:\n' + fails.map((f) => ' - ' + f).join('\n'))
   process.exitCode = 1

@@ -3607,6 +3607,7 @@ function GachaTab(props) {
           h(StatTile, { value: String(a.five), label: "五星" }),
           h(StatTile, { value: String(a.four), label: "四星" }),
           h(StatTile, { value: avg == null ? "—" : String(avg), label: "平均出金" }),
+          h(StatTile, { value: a.averageFour == null ? "—" : String(a.averageFour), label: "平均出紫" }),
           h(StatTile, { value: a.luck == null ? "—" : "×" + a.luck, label: "欧非比" }),
           tier
             ? h("div", { className: "dga-tile" },
@@ -3665,6 +3666,13 @@ function GachaTab(props) {
               },
             }, bucket.sinceFive + " / 90"));
         })),
+        a.periods && a.periods.length
+          ? h("p", { className: "dga-hint", style: { marginTop: 6 } },
+              "集录 / 溯光期次：" + a.periods.map(function (period) {
+                return (period.gacha_id ? "期次 " + period.gacha_id : "未标注期次") +
+                  "（" + period.pulls + " 抽 · " + period.five + " 金 · " + period.four + " 紫）";
+              }).join("；"))
+          : null,
         h("p", { className: "dga-hint" },
           "「已垫」= 这个池子自上一个五星之后又抽了多少次。90 抽为硬保底，74 抽之后进入软保底（概率明显提高）。大小保底是另一回事：角色池五星有 50% 是当期 UP 角色，歪了之后下一颗必出 UP，这颗就叫「大保底」；武器池的这个比例是 75%（五星有 75% 是两把 UP 武器之一）。")),
 
@@ -3720,6 +3728,9 @@ function GachaTab(props) {
                     ? h("span", { className: "dga-bigChip", title: "上一颗五星歪了，所以这颗必出 UP（大保底）" }, "大保底")
                     : null,
                   h("span", { className: "dga-fiveMeta dga-fivePool" }, fivePoolLabel(item)),
+                  item.gacha_id && fivePoolOf(item) === "chronicled"
+                    ? h("span", { className: "dga-fiveMeta", title: "集录 / 溯光祈愿的期次（gacha_id）" }, "期次 " + item.gacha_id)
+                    : null,
                   h("span", { className: "dga-pityBar" },
                     h("span", {
                       className: "dga-pityFill",
