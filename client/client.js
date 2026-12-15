@@ -4943,61 +4943,7 @@ function GachaTab(props) {
       return syncFlightRef.current;
     }
 
-    function fieldsFromDraft() {
-      var fields = {
-        source: draft.source,
-        miyousheUid: draft.miyousheUid,
-        cacheSeconds: Number(draft.cacheSeconds) || 0,
-      };
-      if (draft.miyousheServer) fields.miyousheServer = draft.miyousheServer;
-      if (draft.miyousheAppVersion) fields.miyousheAppVersion = draft.miyousheAppVersion;
-      if (draft.miyousheDsSalt) fields.miyousheDsSalt = draft.miyousheDsSalt;
-  fields.gamePath = draft.gamePath || "";
-      // Never overwrite a stored cookie with an empty draft.
-      if (draft.miyousheCookie) fields.miyousheCookie = draft.miyousheCookie;
-      return fields;
-    }
-
-    /** Persist every wizard field, then read the account back. */
-    function saveAndSync() {
-      if (!writable) {
-        showMessage(notWritableMessage(), true);
-        return;
-      }
-      var missing = missingAccountHint();
-      if (missing) {
-        showMessage(missing, true);
-        return;
-      }
-      setBusy(true);
-      showMessage("保存中…");
-      persist(fieldsFromDraft())
-        .then(function (accepted) {
-          if (accepted === false) throw new Error("部署未接受这些值");
-          setField("miyousheCookie", "");
-          setField("hasCookie", draft.hasCookie || Boolean(draft.miyousheCookie));
-          return postJson("/sync");
-        })
-        .then(function (data) {
-          if (!data || data.ok === false) {
-            var failure = (data && data.error) || "同步失败";
-            showMessage(failure, true);
-            offerVerification(failure);
-            loadSummary(false);
-            return;
-          }
-          setSummary(data);
-          setDraft(draftFrom((data.state && data.state.config) || {}));
-          showMessage("已同步：" + data.characters.length + " 个角色");
-          if (data.state && data.state.configured) panelTabMemory = "overview"; setTab("overview");
-        })
-        .catch(function (failure) {
-          showMessage("保存/同步失败：" + String(failure && failure.message ? failure.message : failure), true);
-        })
-        .then(function () { setBusy(false); });
-    }
-
-    /** 退出登录：清掉会话与本机保存的账号数据（快照、缓存、祈愿记录）。 */
+/** 退出登录：清掉会话与本机保存的账号数据（快照、缓存、祈愿记录）。 */
     function logout() {
       if (!writable) {
         showMessage(notWritableMessage(), true);
@@ -5114,45 +5060,6 @@ function GachaTab(props) {
         })
         .then(function () { setBusy(false); });
     }
-
-    /** 保存或同步之前先检查账号信息，缺什么直接说清楚怎么补。 */
-    function missingAccountHint() {
-      var cookie = String(draft.miyousheCookie || "").trim();
-      if (!draft.hasCookie && !cookie) {
-        return "还没有登录米游社：先点「生成二维码」扫码，UID 会自动识别。";
-      }
-      if (!/^\d{5,12}$/.test(String(draft.miyousheUid || "").trim())) {
-        return "已登录但还没拿到 UID：点「重新识别 UID」再查一次。";
-      }
-      return "";
-    }
-
-    function saveOnly() {
-      if (!writable) {
-        showMessage(notWritableMessage(), true);
-        return;
-      }
-      var missing = missingAccountHint();
-      if (missing) {
-        showMessage(missing, true);
-        return;
-      }
-      setBusy(true);
-      persist(fieldsFromDraft())
-        .then(function (accepted) {
-          if (accepted === false) throw new Error("部署未接受这些值");
-          setField("miyousheCookie", "");
-          setField("hasCookie", draft.hasCookie || Boolean(draft.miyousheCookie));
-          showMessage("已保存配置，点右上角「同步」读取账号。");
-        })
-        .catch(function (failure) {
-          showMessage("保存失败：" + String(failure && failure.message ? failure.message : failure), true);
-        })
-        .then(function () { setBusy(false); });
-    }
-
-
-
 
     /**
      * QR login. The host mints the QR and owns the polling; this half only

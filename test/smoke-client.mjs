@@ -481,7 +481,6 @@ check('logged-out empty state points to settings', clientSource.includes('去设
 check('uid copy is free of the old contradiction', !clientSource.includes('只有自动识别失败时才需要手动填') && !clientSource.includes('可留空'), 'stale copy')
 check('can re-detect the uid after login', clientSource.includes('重新识别 UID') && clientSource.includes('onDetectUid: detectUid'), 'detect uid missing')
 check('settings has a single login card', /\n\s*loginCard,/.test(clientSource) && !clientSource.includes('var accountCard'), 'login card structure changed')
-check('save checks explain what is missing', clientSource.includes('还没有登录米游社') && clientSource.includes('已登录但还没拿到 UID'), 'pre-check missing')
 check('settings can log out of the miyoushe session', clientSource.includes('退出登录') && clientSource.includes('onLogout: logout'), 'logout missing')
 check('game path lives in the gacha guide', clientSource.includes('onSaveGamePath') && !clientSource.includes('dga-game-path'), 'game path placement changed')
 check('qr login picks the bound uid automatically', clientSource.includes('finishQrLogin(poll.cookie, poll.roles)') && clientSource.includes('已自动识别 UID'), 'qr uid autofill missing')
