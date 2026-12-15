@@ -498,6 +498,7 @@ check('lost chip says 小保底歪', clientSource.includes('"小保底歪"') && 
 check('gems shown as converted pulls', clientSource.includes('≈ " + Math.floor(currentGems / 160) + " 抽"'), 'gems hint missing')
 check('form controls have accessible names', clientSource.includes('"aria-label": "剩余纠缠之缘"') && clientSource.includes('"aria-label": "第 " + (index + 1) + " 个目标的池子"'), 'aria labels missing')
 check('bound roles can be refreshed and switched', clientSource.includes('读取绑定角色') && clientSource.includes('onFetchRoles') && clientSource.includes('正在切换到 UID'), 'role switch missing')
+check('gacha summary exports as image', clientSource.includes('function exportGachaImage(') && clientSource.includes('导出图片'), 'gacha image export missing')
 check('gacha records can be exported', clientSource.includes('导出 CSV') && clientSource.includes('导出 JSON') && clientSource.includes('/gacha/export?format='), 'export ui missing')
 check('plan inputs persist', clientSource.includes('PLAN_STORE_KEY') && clientSource.includes('localStorage.setItem'), 'persist missing')
 check('pity is editable with a reset button', clientSource.includes('重置为真实数据') && clientSource.includes('pityEditState'), 'pity edit missing')

@@ -3529,6 +3529,9 @@ function GachaTab(props) {
           disabled: busy,
         }, busy ? "读取中…" : (a && a.total ? "重新读取" : "自动读取游戏缓存")),
         a && a.total
+          ? h("button", { className: "dga-btn dga-btn-primary", onClick: function () { exportGachaImage(a); } }, "导出图片")
+          : null,
+        a && a.total
           ? h("button", { className: "dga-btn dga-btnGhost", onClick: function () { exportWishes("csv"); } }, "导出 CSV")
           : null,
         a && a.total
@@ -4322,6 +4325,158 @@ function GachaTab(props) {
    * artifacts as cards that keep their main stat and every substat. Everything is
    * drawn locally from the snapshot; nothing is uploaded.
    */
+  /** 抽卡记录长图：指标、各池进度、星级分布、每月抽卡、五星记录。 */
+  function exportGachaImage(a) {
+    if (!a || !a.total) return;
+    var W = 1000;
+    var PAD = 48;
+    var INNER = W - PAD * 2;
+    var banners = a.banners || [];
+    var months = (a.monthly || []).slice(-12);
+    var fiveRows = (a.fiveStars || []).slice(0, 10);
+    var tierHex = { lucky: "#dcbb6f", good: "#4fae72", normal: "#6f9bdd", late: "#8b93a5", soft: "#e0902f", hard: "#dd5c5c" };
+
+    function paint(ctx, dry) {
+      var y = 0;
+      if (!dry) {
+        var H = ctx.__h || 1600;
+        var bg = ctx.createLinearGradient(0, 0, W * 0.6, H);
+        bg.addColorStop(0, POSTER.ink2);
+        bg.addColorStop(0.55, POSTER.ink);
+        bg.addColorStop(1, "#061a20");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+        ctx.save();
+        ctx.globalAlpha = 0.04;
+        ctx.strokeStyle = POSTER.goldSoft;
+        for (var hx = -H; hx < W; hx += 26) {
+          ctx.beginPath();
+          ctx.moveTo(hx, H);
+          ctx.lineTo(hx + H, 0);
+          ctx.stroke();
+        }
+        ctx.restore();
+        strokeRound(ctx, 16, 16, W - 32, H - 32, 18, POSTER.line, 1);
+      }
+      text(ctx, "祈愿记录", PAD, 78, { size: 30, weight: "700", color: POSTER.goldSoft });
+      var meta = (a.uid ? "UID " + a.uid : "") + (a.lastPullAt ? " · 最近一抽 " + a.lastPullAt : "");
+      text(ctx, clipText(ctx, meta, INNER * 0.6, 12), W - PAD, 78, { size: 12, color: POSTER.dim, align: "right" });
+      y = 100;
+      var stats = [
+        [String(a.total), "总抽数"],
+        [String(a.five), "五星"],
+        [String(a.four), "四星"],
+        [a.averageFive == null ? "—" : String(a.averageFive), "平均出金"],
+        [a.averageFour == null ? "—" : String(a.averageFour), "平均出紫"],
+        [a.luck == null ? "—" : "×" + a.luck, "欧非比"],
+      ];
+      var gap = 10;
+      var cardW = (INNER - gap * 5) / 6;
+      stats.forEach(function (stat, index) {
+        var x = PAD + index * (cardW + gap);
+        fillRound(ctx, x, y, cardW, 66, 10, "rgba(255,255,255,0.04)");
+        text(ctx, stat[0], x + cardW / 2, y + 32, { size: 22, weight: "700", color: POSTER.goldSoft, align: "center" });
+        text(ctx, stat[1], x + cardW / 2, y + 52, { size: 11, color: POSTER.soft, align: "center" });
+      });
+      y += 100;
+      text(ctx, "各祈愿池进度", PAD, y, { size: 16, weight: "600", color: POSTER.text });
+      y += 12;
+      banners.forEach(function (bucket) {
+        y += 14;
+        var left = Math.max(0, 90 - bucket.sinceFive);
+        text(ctx, bucket.label, PAD, y, { size: 14, weight: "600", color: POSTER.text });
+        var cap = "已垫 " + bucket.sinceFive + " / 90 · 距保底 " + left + " 抽 · 累计 " + bucket.pulls + " 抽 · " + bucket.five + " 金";
+        if (bucket.guarantee && bucket.guarantee.applies) {
+          cap += bucket.guarantee.next === "big" ? " · 下次大保底" : " · 下次小保底";
+        }
+        text(ctx, clipText(ctx, cap, INNER - 170, 12), W - PAD, y, { size: 12, color: POSTER.soft, align: "right" });
+        y += 8;
+        fillRound(ctx, PAD, y, INNER, 8, 4, "rgba(255,255,255,0.08)");
+        var pct = Math.max(0.02, Math.min(1, bucket.sinceFive / 90));
+        fillRound(ctx, PAD, y, INNER * pct, 8, 4, bucket.sinceFive >= 74 ? "#dd5c5c" : POSTER.gold);
+        y += 24;
+      });
+      y += 16;
+      var three = Math.max(0, a.total - a.five - a.four);
+      text(ctx, "星级分布", PAD, y + 16, { size: 16, weight: "600", color: POSTER.text });
+      y += 30;
+      var rar = [[a.five, RARITY_HEX[5]], [a.four, RARITY_HEX[4]], [three, RARITY_HEX[3]]];
+      var rx = PAD;
+      rar.forEach(function (part) {
+        var w = INNER * (part[0] / Math.max(1, a.total));
+        if (w > 0) {
+          fillRound(ctx, rx, y, Math.max(2, w), 20, 5, part[1]);
+          rx += w;
+        }
+      });
+      y += 38;
+      text(ctx, "五星 " + a.five + "（" + ((a.five / a.total) * 100).toFixed(1) + "%）", PAD, y, { size: 12, color: RARITY_HEX[5] });
+      text(ctx, "四星 " + a.four + "（" + ((a.four / a.total) * 100).toFixed(1) + "%）", PAD + 180, y, { size: 12, color: RARITY_HEX[4] });
+      text(ctx, "三星 " + three, PAD + 370, y, { size: 12, color: RARITY_HEX[3] });
+      y += 24;
+      text(ctx, "每月抽卡量", PAD, y + 16, { size: 16, weight: "600", color: POSTER.text });
+      y += 30;
+      if (months.length) {
+        var maxMonth = Math.max.apply(null, months.map(function (m) { return m.pulls; }).concat([1]));
+        var slot = INNER / months.length;
+        var barW = Math.min(34, Math.max(8, slot * 0.55));
+        var chartBottom = y + 92;
+        months.forEach(function (m, index) {
+          var h = Math.max(2, (m.pulls / maxMonth) * 82);
+          var bx = PAD + index * slot + (slot - barW) / 2;
+          fillRound(ctx, bx, chartBottom - h, barW, h, 3, POSTER.gold);
+          if (m.pulls > 0) text(ctx, String(m.pulls), bx + barW / 2, chartBottom - h - 5, { size: 10, color: POSTER.soft, align: "center" });
+          text(ctx, m.month.slice(2), bx + barW / 2, chartBottom + 16, { size: 10, color: POSTER.dim, align: "center" });
+        });
+        y = chartBottom + 30;
+      } else {
+        text(ctx, "还没有按月统计的数据", PAD, y + 14, { size: 12, color: POSTER.dim });
+        y += 26;
+      }
+      text(ctx, "五星记录（最近 " + fiveRows.length + " 条）", PAD, y + 16, { size: 16, weight: "600", color: POSTER.text });
+      y += 30;
+      if (!fiveRows.length) {
+        text(ctx, "还没有五星记录", PAD, y + 14, { size: 12, color: POSTER.dim });
+        y += 26;
+      }
+      fiveRows.forEach(function (item) {
+        var color = tierHex[item.tierKey] || tierHex.normal;
+        text(ctx, item.name, PAD, y + 16, { size: 14, weight: "600", color: POSTER.text });
+        var tag = (item.tier || "") + (item.lost ? " · 小保底歪" : item.guaranteed ? " · 大保底" : "");
+        text(ctx, tag, PAD + 200, y + 16, { size: 11, color: color });
+        text(ctx, clipText(ctx, (item.banner || "") + " · " + (item.time || ""), 360, 11), W - PAD - 130, y + 16, { size: 11, color: POSTER.dim, align: "right" });
+        text(ctx, (Number(item.pity) || 0) + " / 90", W - PAD, y + 16, { size: 12, color: POSTER.soft, align: "right" });
+        y += 36;
+      });
+      y += 20;
+      text(ctx, "数据来源：米游社祈愿记录 · dsh-genshin-account", PAD, y + 12, { size: 11, color: POSTER.dim });
+      text(ctx, new Date().toLocaleString("zh-CN"), W - PAD, y + 12, { size: 11, color: POSTER.dim, align: "right" });
+      return y + 28;
+    }
+
+    var dry = new Proxy({}, { get: function () { return function () { return { width: 0, addColorStop: function () {} }; }; }, set: function () { return true; } });
+    var H = Math.ceil(paint(dry, true));
+    var SCALE = 2;
+    var canvas = document.createElement("canvas");
+    canvas.width = Math.round(W * SCALE);
+    canvas.height = Math.round(H * SCALE);
+    var ctx = canvas.getContext("2d");
+    ctx.scale(SCALE, SCALE);
+    ctx.__h = H;
+    paint(ctx, false);
+    canvas.toBlob(function (blob) {
+      if (!blob) return;
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement("a");
+      link.href = url;
+      link.download = "wishes-" + new Date().toISOString().slice(0, 10) + ".png";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    }, "image/png");
+  }
+
   function exportCharacterImage(c, mode) {
     var effMode = mode === "eff";
     var build = effMode && c.effective
