@@ -3002,6 +3002,7 @@ function GachaTab(props) {
     }
     function resetPity() {
       setPityEdit({ characterPity: null, characterGuaranteed: null, weaponPity: null });
+      setStalePity(false);
     }
     function effectivePity(which) {
       if (pityEdit[which === "character" ? "characterPity" : "weaponPity"] != null) {
@@ -3020,6 +3021,18 @@ function GachaTab(props) {
     function pityOverridden() {
       return pityEdit.characterPity != null || pityEdit.characterGuaranteed != null || pityEdit.weaponPity != null;
     }
+    var stalePityState = React.useState(false);
+    var stalePity = stalePityState[0], setStalePity = stalePityState[1];
+    var lastRealRef = React.useRef("");
+    React.useEffect(function () {
+      if (!planResult || !planResult.real) return;
+      var real = planResult.real;
+      var signature = [real.character.pity, real.character.guaranteed, real.weapon.pity].join("|");
+      if (lastRealRef.current && lastRealRef.current !== signature && pityOverridden()) {
+        setStalePity(true);
+      }
+      lastRealRef.current = signature;
+    }, [planResult]);
 
     var planModeState = React.useState("prob");
     var planMode = planModeState[0], setPlanMode = planModeState[1];
@@ -3255,6 +3268,14 @@ function GachaTab(props) {
         pityOverridden()
           ? h("span", { className: "dga-inlineLabel", style: { color: "var(--dga-gold)" } }, "已手动调整")
           : null),
+      stalePity && planResult && planResult.real
+        ? h("p", { className: "dga-hint", style: { color: "var(--dga-gold)", marginTop: 2 } },
+            "账号数据已更新：现在真实值是角色池 " + planResult.real.character.pity + " 垫 · " +
+              (planResult.real.character.guaranteed ? "大保底" : "小保底") +
+              "、武器池 " + planResult.real.weapon.pity + " 垫；你还在用手动值。",
+            " ",
+            h("button", { className: "dga-btn dga-btnGhost", style: { padding: "2px 8px", fontSize: 11.5 }, onClick: resetPity }, "改回真实值"))
+        : null,
 
       h("div", { className: "dga-planRow" },
         h("label", { className: "dga-label" }, "剩余纠缠"),
