@@ -2653,7 +2653,8 @@ function GachaTab(props) {
           onChange: function (event) {
             setCurrentGems(Math.max(0, Math.min(9999999, Math.floor(Number(event.target.value) || 0))));
           },
-        })),
+        }),
+        h("span", { className: "dga-hint", style: { margin: 0 } }, "≈ " + Math.floor(currentGems / 160) + " 抽")),
       h("div", { className: "dga-planList" },
         planInput.steps.map(function (step, index) {
           return h("div", { className: "dga-planRow", key: index },
@@ -3007,7 +3008,7 @@ function GachaTab(props) {
                   ? h("span", {
                       className: "dga-guarantee" + (bucket.guarantee.next === "big" ? " dga-guaranteeBig" : ""),
                       title: bucket.guarantee.next === "big"
-                        ? "上一颗五星歪了，这一颗必出 UP"
+                        ? "上一颗五星小保底歪了，这一颗必出 UP"
                         : bucket.type === "weapon" ? "下一颗五星有 75% 是两把 UP 武器之一，25% 是常驻武器" : "下一颗五星有 50% 是当期 UP 角色，50% 是常驻角色",
                     }, bucket.guarantee.next === "big" ? "下次大保底 · 必出 UP" : "下次小保底 · UP " + (bucket.type === "weapon" ? 75 : 50) + "%")
                   : null),
@@ -3015,7 +3016,7 @@ function GachaTab(props) {
                 "距硬保底 " + left + " 抽 · 累计 " + bucket.pulls + " 抽 " + bucket.five + " 金" +
                   (soft ? " · 已进软保底" : "") +
                   (bucket.guarantee && bucket.guarantee.applies && bucket.guarantee.lost
-                    ? " · 歪 " + bucket.guarantee.lost + " 次（其中 " + bucket.guarantee.big + " 次大保底）"
+                    ? " · 小保底歪 " + bucket.guarantee.lost + " 次 · 大保底 " + bucket.guarantee.big + " 次"
                     : "")),
               h("div", { className: "dga-pityBar", style: { width: "100%", marginTop: 6 } },
                 h("span", {
@@ -3040,7 +3041,7 @@ function GachaTab(props) {
               }).join("；"))
           : null,
         h("p", { className: "dga-hint" },
-          "「已垫」= 这个池子自上一个五星之后又抽了多少次。90 抽为硬保底，74 抽之后进入软保底（概率明显提高）。大小保底是另一回事：角色池五星有 50% 是当期 UP 角色，歪了之后下一颗必出 UP，这颗就叫「大保底」；武器池的这个比例是 75%（五星有 75% 是两把 UP 武器之一）。")),
+          "「已垫」= 这个池子自上一个五星之后又抽了多少次。90 抽为硬保底，74 抽之后进入软保底（概率明显提高）。大小保底是另一回事：角色池五星有 50% 是当期 UP 角色，小保底歪了之后下一颗必出 UP，这颗就叫「大保底」；武器池的这个比例是 75%（五星有 75% 是两把 UP 武器之一）。")),
 
       planCard,
 
@@ -3088,10 +3089,10 @@ function GachaTab(props) {
                   h("span", { className: "dga-fiveName" }, item.name),
                   h("span", { className: "dga-tierChip", style: { color: tier, borderColor: tier } }, item.tier || ""),
                   item.lost
-                    ? h("span", { className: "dga-lostChip", title: "角色 / 武器活动祈愿里出到常驻，通常就是小保底歪了" }, "歪")
+                    ? h("span", { className: "dga-lostChip", title: "角色 / 武器活动祈愿里出到常驻，说明小保底没中 UP" }, "小保底歪")
                     : null,
                   item.guaranteed && !item.lost
-                    ? h("span", { className: "dga-bigChip", title: "上一颗五星歪了，所以这颗必出 UP（大保底）" }, "大保底")
+                    ? h("span", { className: "dga-bigChip", title: "小保底歪了，所以这颗必出 UP（大保底）" }, "大保底")
                     : null,
                   h("span", { className: "dga-fiveMeta dga-fivePool" }, fivePoolLabel(item)),
                   item.gacha_id && fivePoolOf(item) === "chronicled"
@@ -3108,7 +3109,7 @@ function GachaTab(props) {
             })(),
             h("p", { className: "dga-hint" },
               "分档按垫了多少抽：≤20 欧皇 · 21-40 小欧 · 41-60 正常 · 61-73 有点非 · 74-89 软保底 · ≥90 硬保底。",
-              "「歪」= 角色 / 武器活动祈愿出到常驻池的五星（集录祈愿没有这个概念）。"))
+              "「小保底歪」= 角色 / 武器活动祈愿出到常驻池的五星（没中当期 UP）；集录祈愿没有这个概念。"))
         : null,
 
       a.pityBuckets && a.five

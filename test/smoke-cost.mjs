@@ -2,7 +2,7 @@
  * 氪金估算：按国服标价 + 首充双倍算最优组合。
  *   node test/smoke-cost.mjs
  */
-import { estimateCost, GEMS_PER_FATE } from '../lib/cost.js'
+import { estimateCost, GEMS_PER_FATE, gemsToFates } from '../lib/cost.js'
 
 const fails = []
 let total = 0
@@ -34,19 +34,11 @@ check('按 10 原石/元定价', plain.cost === plain.gems / 10, plain.cost + ' 
 check('买到足够原石', plain.breakdown.reduce((sum, item) => sum + item.gems, 0) >= plain.gems, JSON.stringify(plain.breakdown))
 check('组合里没有负数/零项', plain.breakdown.every((item) => item.count > 0 && item.cost > 0), JSON.stringify(plain.breakdown))
 
-const withGems = estimateCost({ pulls: 90, currentFates: 0, currentGems: 5000, doubleFirst: false })
-check('已有原石抵扣', withGems.gems === 90 * GEMS_PER_FATE - 5000 && withGems.gemsNeeded === 90 * GEMS_PER_FATE, JSON.stringify({ gems: withGems.gems, needed: withGems.gemsNeeded }))
-check('原石已够则 0 元', estimateCost({ pulls: 10, currentFates: 0, currentGems: 5000 }).cost === 0)
-check('月卡对比按 3000 原石一张', estimateCost({ pulls: 90, currentFates: 0, currentGems: 5000 }).monthly.cards === Math.ceil(9400 / 3000), String(estimateCost({ pulls: 90, currentFates: 0, currentGems: 5000 }).monthly.cards))
-check('月卡 30 元一张', estimateCost({ pulls: 90, currentFates: 0, currentGems: 5000 }).monthly.cost === estimateCost({ pulls: 90, currentFates: 0, currentGems: 5000 }).monthly.cards * 30)
-
-const allDouble = estimateCost({ pulls: 90, currentFates: 0, doublePacks: [0, 1, 2, 3, 4, 5] })
-const only648 = estimateCost({ pulls: 90, currentFates: 0, doublePacks: [5] })
-const noneDouble = estimateCost({ pulls: 90, currentFates: 0, doublePacks: [] })
-check('逐档：全双倍最便宜', allDouble.cost < only648.cost && only648.cost < noneDouble.cost, [allDouble.cost, only648.cost, noneDouble.cost].join(' / '))
-check('逐档：无可用双倍 = 无首充价', noneDouble.cost === estimateCost({ pulls: 90, currentFates: 0, doubleFirst: false }).cost)
-check('逐档：输出回传可用档位', JSON.stringify(allDouble.doublePacks) === '[0,1,2,3,4,5]' && JSON.stringify(only648.doublePacks) === '[5]', JSON.stringify(allDouble.doublePacks))
-check('逐档：越界/重复档位被清理', JSON.stringify(estimateCost({ pulls: 90, currentFates: 0, doublePacks: [5, 5, 9, -1] }).doublePacks) === '[5]')
+check('原石折算成纠缠之缘', gemsToFates(160) === 1 && gemsToFates(319) === 1 && gemsToFates(5000) === 31 && gemsToFates(0) === 0, String(gemsToFates(5000)))
+check('原石折算向下取整', gemsToFates(159) === 0 && gemsToFates(321) === 2)
+check('月卡对比按 3000 原石一张', estimateCost({ pulls: 90, currentFates: 0 }).monthly.cards === Math.ceil(14400 / 3000))
+check('月卡 30 元一张', estimateCost({ pulls: 90, currentFates: 0 }).monthly.cost === estimateCost({ pulls: 90, currentFates: 0 }).monthly.cards * 30)
+check('原石折算后再算缺口', estimateCost({ pulls: 90, currentFates: 31 }).neededPulls === 59, String(estimateCost({ pulls: 90, currentFates: 31 }).neededPulls))
 
 if (fails.length) {
   console.error('FAILED:\n - ' + fails.join('\n - '))

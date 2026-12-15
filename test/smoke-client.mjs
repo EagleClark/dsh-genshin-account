@@ -494,6 +494,8 @@ check('ai strategy entry is hidden for now', clientSource.includes('var AI_PLAN_
 check('planner can pick a model and run ai plan', clientSource.includes('开始推演') && clientSource.includes('/gacha/models') && clientSource.includes('/gacha/ai-plan'), 'ai plan trigger missing')
 check('stale pity override is flagged', clientSource.includes('stalePityState') && clientSource.includes('账号数据已更新'), 'stale hint missing')
 check('double-first is tracked per pack', clientSource.includes('doublePacksState') && clientSource.includes('toggleDoublePack'), 'per-pack double missing')
+check('lost chip says 小保底歪', clientSource.includes('"小保底歪"') && !clientSource.includes('title: "角色 / 武器活动祈愿里出到常驻，通常就是小保底歪了"'), 'lost label')
+check('gems shown as converted pulls', clientSource.includes('≈ " + Math.floor(currentGems / 160) + " 抽"'), 'gems hint missing')
 check('form controls have accessible names', clientSource.includes('"aria-label": "剩余纠缠之缘"') && clientSource.includes('"aria-label": "第 " + (index + 1) + " 个目标的池子"'), 'aria labels missing')
 check('bound roles can be refreshed and switched', clientSource.includes('读取绑定角色') && clientSource.includes('onFetchRoles') && clientSource.includes('正在切换到 UID'), 'role switch missing')
 check('gacha records can be exported', clientSource.includes('导出 CSV') && clientSource.includes('导出 JSON') && clientSource.includes('/gacha/export?format='), 'export ui missing')
