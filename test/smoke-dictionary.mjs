@@ -36,6 +36,9 @@ check('评分权重角色全部在字典里', missingWeights.length === 0, missi
 check('每个角色都有名字/元素/武器/星级', Object.values(characters).every((c) => c.name && c.element && c.weapon && c.rarity), '字段缺失')
 check('字典没有重复名字', names.size === Object.keys(characters).length, `${names.size} vs ${Object.keys(characters).length}`)
 
+const dictSource = readFileSync(join(root, 'lib', 'dict.js'), 'utf8')
+check('weapon-details.json 按需加载', !/const weaponDetails = load/.test(dictSource) && dictSource.includes('let weaponDetails = null') && dictSource.includes('if (!weaponDetails) weaponDetails = load'), 'weapon details still eager')
+
 if (fails.length) {
   console.error('FAILED:\n - ' + fails.join('\n - '))
   process.exitCode = 1
