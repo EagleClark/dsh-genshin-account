@@ -3,7 +3,7 @@
  *   node test/smoke-gacha.mjs
  */
 import { readFileSync } from 'node:fs'
-import { analyze, bannerLabel, BANNERS, fiveTierOf, isStandardFive } from '../lib/sources/miyoushe-gacha.js'
+import { analyze, bannerLabel, BANNERS, fiveTierOf, isStandardFive, pityRulesOf } from '../lib/sources/miyoushe-gacha.js'
 
 const fails = []
 const check = (name, condition, detail) => {
@@ -99,6 +99,21 @@ check('集录按期次分组', chronicled.periods.length === 2 &&
   chronicled.periods[1].gacha_id === '1002' && chronicled.periods[1].pulls === 2 && chronicled.periods[1].five === 1, JSON.stringify(chronicled.periods))
 check('四星平均间隔', chronicled.averageFour === 4, String(chronicled.averageFour))
 check('非 500 不计入期次', analyze({ items: [{ id: 'x', gacha_type: '301', rank_type: '3', time: '2026-01-01 00:00:00' }] }).periods.length === 0)
+
+// 武器池：80 抽硬保底、63 抽软保底；75/25 与角色池 50/50 分开
+check('武器池 80 抽硬保底 / 63 抽软保底', pityRulesOf('weapon').hard === 80 && pityRulesOf('weapon').softStart === 63 && pityRulesOf('character').hard === 90 && pityRulesOf('character').softStart === 74, JSON.stringify([pityRulesOf('weapon'), pityRulesOf('character')]))
+check('武器分档按 80 抽走', fiveTierOf(69, 'weapon').key === 'soft' && fiveTierOf(80, 'weapon').key === 'hard' && fiveTierOf(62, 'weapon').key === 'late' && fiveTierOf(69, 'character').key === 'late' && fiveTierOf(74, 'character').key === 'soft' && fiveTierOf(90, 'character').key === 'hard')
+const atMinute = (n) => '2026-01-01 ' + String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0') + ':00'
+const weaponItems = []
+for (let i = 0; i <= 40; i += 1) weaponItems.push({ id: 'w-a-' + i, gacha_type: '302', rank_type: i === 40 ? '5' : (i % 10 === 0 ? '4' : '3'), name: i === 40 ? '天空之卷' : 'w' + i, time: atMinute(i) })
+for (let i = 1; i <= 69; i += 1) weaponItems.push({ id: 'w-b-' + i, gacha_type: '302', rank_type: i === 69 ? '5' : (i % 10 === 0 ? '4' : '3'), name: i === 69 ? '银昼' : 'w2' + i, time: atMinute(40 + i) })
+const weaponAnalysis = analyze({ uid: '4', items: weaponItems })
+const weaponBucket = weaponAnalysis.banners.find((b) => b.type === 'weapon')
+const standardW = weaponAnalysis.fiveStars.find((f) => f.name === '天空之卷')
+const featuredW = weaponAnalysis.fiveStars.find((f) => f.name === '银昼')
+check('武器池硬保底写入分析', weaponBucket && weaponBucket.hardPity === 80 && weaponBucket.softStart === 63 && weaponBucket.sinceFive === 0, JSON.stringify(weaponBucket && { hardPity: weaponBucket.hardPity, softStart: weaponBucket.softStart, sinceFive: weaponBucket.sinceFive }))
+check('武器池 41 抽常驻记为歪', standardW && standardW.lost === true && standardW.pity === 41, JSON.stringify(standardW && { lost: standardW.lost, pity: standardW.pity }))
+check('武器池 69 抽为 75/25 保底且是软保底', featuredW && featuredW.guaranteed === true && featuredW.lost === false && featuredW.pity === 69 && featuredW.hardPity === 80 && featuredW.tierKey === 'soft', JSON.stringify(featuredW && { guaranteed: featuredW.guaranteed, lost: featuredW.lost, hardPity: featuredW.hardPity, tierKey: featuredW.tierKey }))
 
 if (fails.length) {
   console.error('\nFAILED:\n' + fails.map((f) => ' - ' + f).join('\n'))

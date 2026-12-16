@@ -3008,26 +3008,38 @@ function GachaTab(props) {
       h("div", { className: "dga-block" },
         h("div", { className: "dga-sec" }, "各祈愿池 · 垫了多少"),
         h("div", { className: "dga-pityTrack" }, a.banners.map(function (bucket) {
-          var progress = Math.min(100, (bucket.sinceFive / 90) * 100);
-          var left = Math.max(0, 90 - bucket.sinceFive);
-          var soft = bucket.sinceFive >= 74;
+          var weaponPool = bucket.type === "weapon" || bucket.pool === "weapon";
+          var hardLimit = bucket.hardPity || (weaponPool ? 80 : 90);
+          var softStart = bucket.softStart || (weaponPool ? 63 : 74);
+          var progress = Math.min(100, (bucket.sinceFive / hardLimit) * 100);
+          var left = Math.max(0, hardLimit - bucket.sinceFive);
+          var soft = bucket.sinceFive >= softStart;
+          var nextBig = bucket.guarantee && bucket.guarantee.next === "big";
+          var nextChip = nextBig
+            ? (weaponPool ? "下次 75/25 保底 · 必为 UP 之一" : "下次大保底 · 必出 UP")
+            : "下次小保底 · UP " + (weaponPool ? 75 : 50) + "%";
+          var nextTitle = nextBig
+            ? (weaponPool
+                ? "上一颗五星是常驻武器，所以这颗必为两把 UP 武器之一；不一定是定轨目标（定轨记录里没有）"
+                : "上一颗五星小保底歪了，这一颗必出当期 UP")
+            : (weaponPool ? "下一颗五星有 75% 是两把 UP 武器之一，25% 是常驻武器" : "下一颗五星有 50% 是当期 UP 角色，50% 是常驻角色");
           return h("div", { className: "dga-pityNow", key: bucket.type },
             h("div", { style: { flex: 1, minWidth: 0 } },
               h("div", { style: { fontSize: 12.5, fontWeight: 600, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" } },
                 bucket.label,
                 bucket.guarantee && bucket.guarantee.applies
                   ? h("span", {
-                      className: "dga-guarantee" + (bucket.guarantee.next === "big" ? " dga-guaranteeBig" : ""),
-                      title: bucket.guarantee.next === "big"
-                        ? "上一颗五星小保底歪了，这一颗必出 UP"
-                        : bucket.type === "weapon" ? "下一颗五星有 75% 是两把 UP 武器之一，25% 是常驻武器" : "下一颗五星有 50% 是当期 UP 角色，50% 是常驻角色",
-                    }, bucket.guarantee.next === "big" ? "下次大保底 · 必出 UP" : "下次小保底 · UP " + (bucket.type === "weapon" ? 75 : 50) + "%")
+                      className: "dga-guarantee" + (nextBig ? " dga-guaranteeBig" : ""),
+                      title: nextTitle,
+                    }, nextChip)
                   : null),
               h("div", { className: "dga-sub" },
                 "距硬保底 " + left + " 抽 · 累计 " + bucket.pulls + " 抽 " + bucket.five + " 金" +
                   (soft ? " · 已进软保底" : "") +
                   (bucket.guarantee && bucket.guarantee.applies && bucket.guarantee.lost
-                    ? " · 小保底歪 " + bucket.guarantee.lost + " 次 · 大保底 " + bucket.guarantee.big + " 次"
+                    ? (weaponPool
+                        ? " · 75/25 歪 " + bucket.guarantee.lost + " 次 · 75/25 保底 " + bucket.guarantee.big + " 次"
+                        : " · 小保底歪 " + bucket.guarantee.lost + " 次 · 大保底 " + bucket.guarantee.big + " 次")
                     : "")),
               h("div", { className: "dga-pityBar", style: { width: "100%", marginTop: 6 } },
                 h("span", {
@@ -3042,7 +3054,7 @@ function GachaTab(props) {
                 fontWeight: 600,
                 whiteSpace: "nowrap",
               },
-            }, bucket.sinceFive + " / 90"));
+            }, bucket.sinceFive + " / " + hardLimit));
         })),
         a.periods && a.periods.length
           ? h("p", { className: "dga-hint", style: { marginTop: 6 } },
@@ -3052,7 +3064,7 @@ function GachaTab(props) {
               }).join("；"))
           : null,
         h("p", { className: "dga-hint" },
-          "「已垫」= 这个池子自上一个五星之后又抽了多少次。90 抽为硬保底，74 抽之后进入软保底（概率明显提高）。大小保底是另一回事：角色池五星有 50% 是当期 UP 角色，小保底歪了之后下一颗必出 UP，这颗就叫「大保底」；武器池的这个比例是 75%（五星有 75% 是两把 UP 武器之一）。")),
+          "「已垫」= 这个池子自上一个五星之后又抽了多少次。角色 / 常驻 / 新手 / 集录池：74 抽起进入软保底，90 抽硬保底；武器活动祈愿：63 抽起进入软保底，80 抽硬保底。角色池五星有 50% 是当期 UP，小保底歪了下一颗必出当期 UP，叫「大保底」；武器池是 75/25（75% 为两把 UP 之一），歪了常驻下一颗必为 UP 之一，叫「75/25 保底」，不等于定轨目标。定轨的命定值需要在推演页手动填。")),
 
       planCard,
 
@@ -3096,14 +3108,20 @@ function GachaTab(props) {
               return h("div", null, rows.map(function (item, index) {
                 var pity = Number(item.pity) || 0;
                 var tier = FIVE_TIER_COLOR[item.tierKey] || FIVE_TIER_COLOR.normal;
+                var itemWeapon = item.pool === "weapon" || fivePoolOf(item) === "weapon";
+                var itemHard = item.hardPity || (itemWeapon ? 80 : 90);
                 return h("div", { className: "dga-fiveRow", key: item.id || index },
                   h("span", { className: "dga-fiveName" }, item.name),
                   h("span", { className: "dga-tierChip", style: { color: tier, borderColor: tier } }, item.tier || ""),
                   item.lost
-                    ? h("span", { className: "dga-lostChip", title: "角色 / 武器活动祈愿里出到常驻，说明小保底没中 UP" }, "小保底歪")
+                    ? h("span", { className: "dga-lostChip", title: itemWeapon
+                        ? "武器池出到常驻武器：75/25 没中（下一颗五星必为两把 UP 之一）"
+                        : "角色活动祈愿出到常驻角色，小保底没中当期 UP" }, itemWeapon ? "75/25 歪" : "小保底歪")
                     : null,
                   item.guaranteed && !item.lost
-                    ? h("span", { className: "dga-bigChip", title: "小保底歪了，所以这颗必出 UP（大保底）" }, "大保底")
+                    ? h("span", { className: "dga-bigChip", title: itemWeapon
+                        ? "上一颗五星是常驻武器，所以这颗必为两把 UP 武器之一；不一定是定轨目标（定轨记录里没有）"
+                        : "上一颗五星小保底歪了，所以这颗必出当期 UP（大保底）" }, itemWeapon ? "75/25 保底" : "大保底")
                     : null,
                   h("span", { className: "dga-fiveMeta dga-fivePool" }, fivePoolLabel(item)),
                   item.gacha_id && fivePoolOf(item) === "chronicled"
@@ -3112,15 +3130,15 @@ function GachaTab(props) {
                   h("span", { className: "dga-pityBar" },
                     h("span", {
                       className: "dga-pityFill",
-                      style: { width: Math.max(2, Math.min(100, (pity / 90) * 100)) + "%", background: tier },
+                      style: { width: Math.max(2, Math.min(100, (pity / itemHard) * 100)) + "%", background: tier },
                     })),
-                  h("span", { className: "dga-num", style: { width: 62, textAlign: "right", color: tier } }, pity + " / 90"),
+                  h("span", { className: "dga-num", style: { width: 62, textAlign: "right", color: tier } }, pity + " / " + itemHard),
                   h("span", { className: "dga-fiveMeta", style: { width: 90, textAlign: "right" } }, String(item.time || "").slice(0, 10)));
               }));
             })(),
             h("p", { className: "dga-hint" },
-              "分档按垫了多少抽：≤20 欧皇 · 21-40 小欧 · 41-60 正常 · 61-73 有点非 · 74-89 软保底 · ≥90 硬保底。",
-              "「小保底歪」= 角色 / 武器活动祈愿出到常驻池的五星（没中当期 UP）；集录祈愿没有这个概念。"))
+              "分档按垫了多少抽：≤20 欧皇 · 21-40 小欧 · 41-60 正常 · 61-73 有点非 · 74-89 软保底 · ≥90 硬保底（角色 / 常驻 / 新手 / 集录池）；武器池为 61-62 有点非 · 63-79 软保底 · ≥80 硬保底。",
+              "「小保底歪」只用于角色池；武器池出到常驻记为「75/25 歪」，之后的一颗叫「75/25 保底」（必为两把 UP 之一，不是定轨目标）。武器定轨的命定值不会出现在抽卡记录里。"))
         : null,
 
       a.pityBuckets && a.five
@@ -3130,7 +3148,7 @@ function GachaTab(props) {
               h("span", { className: "dga-panelMeta" }, a.five + " 个五星")),
             h(PityChart, { buckets: a.pityBuckets }),
             h("p", { className: "dga-hint" },
-              "横轴是出金时垫了多少抽；74 抽后进入软保底，所以右侧区间通常更粗。" +
+              "横轴是出金时垫了多少抽；角色 / 常驻池 74 抽起、武器池 63 抽起进入软保底，所以右侧区间通常更粗。" +
                 " 基础出率 1.6%，折算约 " + a.expectedAverage + " 抽一个五星；欧非比 >1 表示比基础出率更欧。"))
         : null);
   }
@@ -3742,17 +3760,22 @@ function GachaTab(props) {
       y += 12;
       banners.forEach(function (bucket) {
         y += 14;
-        var left = Math.max(0, 90 - bucket.sinceFive);
+        var weaponPool = bucket.type === "weapon" || bucket.pool === "weapon";
+        var hardLimit = bucket.hardPity || (weaponPool ? 80 : 90);
+        var softStart = bucket.softStart || (weaponPool ? 63 : 74);
+        var left = Math.max(0, hardLimit - bucket.sinceFive);
         text(ctx, bucket.label, PAD, y, { size: 14, weight: "600", color: POSTER.text });
-        var cap = "已垫 " + bucket.sinceFive + " / 90 · 距保底 " + left + " 抽 · 累计 " + bucket.pulls + " 抽 · " + bucket.five + " 金";
+        var cap = "已垫 " + bucket.sinceFive + " / " + hardLimit + " · 距保底 " + left + " 抽 · 累计 " + bucket.pulls + " 抽 · " + bucket.five + " 金";
         if (bucket.guarantee && bucket.guarantee.applies) {
-          cap += bucket.guarantee.next === "big" ? " · 下次大保底" : " · 下次小保底";
+          cap += bucket.guarantee.next === "big"
+            ? (weaponPool ? " · 下次 75/25 保底" : " · 下次大保底")
+            : " · 下次小保底";
         }
         text(ctx, clipText(ctx, cap, INNER - 170, 12), W - PAD, y, { size: 12, color: POSTER.soft, align: "right" });
         y += 8;
         fillRound(ctx, PAD, y, INNER, 8, 4, "rgba(255,255,255,0.08)");
-        var pct = Math.max(0.02, Math.min(1, bucket.sinceFive / 90));
-        fillRound(ctx, PAD, y, INNER * pct, 8, 4, bucket.sinceFive >= 74 ? "#dd5c5c" : POSTER.gold);
+        var pct = Math.max(0.02, Math.min(1, bucket.sinceFive / hardLimit));
+        fillRound(ctx, PAD, y, INNER * pct, 8, 4, bucket.sinceFive >= softStart ? "#dd5c5c" : POSTER.gold);
         y += 24;
       });
       y += 16;
@@ -3800,11 +3823,15 @@ function GachaTab(props) {
       }
       fiveRows.forEach(function (item) {
         var color = tierHex[item.tierKey] || tierHex.normal;
+        var itemWeapon = item.pool === "weapon" || [item.bannerType, item.gacha_type].some(function (t) { return String(t) === "302"; });
+        var itemHard = item.hardPity || (itemWeapon ? 80 : 90);
         text(ctx, item.name, PAD, y + 16, { size: 14, weight: "600", color: POSTER.text });
-        var tag = (item.tier || "") + (item.lost ? " · 小保底歪" : item.guaranteed ? " · 大保底" : "");
+        var tag = (item.tier || "") + (item.lost
+          ? (itemWeapon ? " · 75/25 歪" : " · 小保底歪")
+          : item.guaranteed ? (itemWeapon ? " · 75/25 保底" : " · 大保底") : "");
         text(ctx, tag, PAD + 200, y + 16, { size: 11, color: color });
         text(ctx, clipText(ctx, (item.banner || "") + " · " + (item.time || ""), 360, 11), W - PAD - 130, y + 16, { size: 11, color: POSTER.dim, align: "right" });
-        text(ctx, (Number(item.pity) || 0) + " / 90", W - PAD, y + 16, { size: 12, color: POSTER.soft, align: "right" });
+        text(ctx, (Number(item.pity) || 0) + " / " + itemHard, W - PAD, y + 16, { size: 12, color: POSTER.soft, align: "right" });
         y += 36;
       });
       y += 20;
