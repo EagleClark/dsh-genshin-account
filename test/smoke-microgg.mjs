@@ -102,7 +102,7 @@ globalThis.fetch = async (url) => {
 
 const showcase = await fetchShowcase('188337967')
 check('showcase ok', showcase.ok === true, JSON.stringify(showcase).slice(0, 200))
-check('showcase uses the CN host first', showcase.host === 'microgg', showcase.host)
+check('showcase prefers Enka', showcase.host === 'enka', showcase.host)
 check('showcase reads both characters', showcase.builds.length === 2, showcase.builds.length)
 
 const hutao = showcase.builds.find((build) => build.avatarId === '10000046')
@@ -192,6 +192,15 @@ check('carry-forward keeps the artifacts', carried && carried.artifacts.length =
 check('carry-forward keeps the panel and level', carried && carried.characters[0].stats.hp === 30123 && carried.characters[0].level === 95, 'panel')
 check('carry-forward says the data is inherited', /沿用上次数据/.test(carried.note), carried.note)
 check('a different account is never carried over', carryForwardShowcase(enriched, { ...bare, uid: '999999999' }) === null, 'uid guard')
+
+// Enka 失败时退回 MicroGG（2026-12 MicroGG 曾长时间 424，反过来也要能兜住）
+globalThis.fetch = async (url) => {
+  if (String(url).includes('enka.network')) return { ok: false, status: 424, json: async () => ({ retcode: 4 }) }
+  if (String(url).includes('profile.microgg.cn')) return { ok: true, status: 200, json: async () => structuredClone(fixture) }
+  throw new Error('unexpected fetch ' + url)
+}
+const fallback = await fetchShowcase('188337967', { attempts: 1 })
+check('falls back to MicroGG when Enka fails', fallback.ok === true && fallback.host === 'microgg' && fallback.builds.length === 2, JSON.stringify({ ok: fallback.ok, host: fallback.host, builds: fallback.builds.length }))
 
 // An empty showcase is a normal state, not an error.
 globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => ({ playerInfo: {}, avatarInfoList: [] }) })

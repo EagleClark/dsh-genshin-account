@@ -129,6 +129,10 @@
         "副词条只从游戏内「角色展柜」读取：放上角色并开启「显示详情」，5 分钟后重新同步即可。"),
       h("div", { className: "dga-setRow" },
         h("button", { className: "dga-btn", onClick: props.onRefresh }, "重新同步（读展柜）")),
+      props.state && props.state.note && /数据源 cache|展柜读取失败|展柜读取跳过/.test(props.state.note)
+        ? h("p", { className: "dga-hint", style: { color: "var(--dga-gold)" } },
+            "展柜这次没刷新成功，正在用上次的缓存数据（已自动尝试 Enka 与 MicroGG 两个源）。稍后可以再点一次。")
+        : null,
       props.verifyStatus ? h("p", { className: "dga-hint" }, props.verifyStatus) : null);
 
     return h("div", { className: "dga-scroll" },
