@@ -3580,9 +3580,9 @@ function GachaTab(props) {
           h("button", { className: "dga-btn", onClick: props.onSaveGamePath }, "保存目录")),
         h("hr", { className: "dga-divider" }),
         h("p", { className: "dga-hint", style: { marginTop: 0 } },
-          "一直读到很旧的链接（游戏复用了过期 authkey）时：先", h("b", null, "完全退出原神"), "，再点下面的按钮清掉游戏的 webview 缓存，然后回游戏打开一次「祈愿 → 历史记录」。"),
+          "刚抽完卡想更新记录：点上面的「重新读取」即可。只有一直提示链接过期、或缓存里一直是旧的 authkey 时，才需要这里：先", h("b", null, "完全退出原神"), "，再点下面的按钮清掉游戏的 webview 缓存，然后回游戏打开一次「祈愿 → 历史记录」。"),
         h("div", { className: "dga-fileRow", style: { marginTop: 4 } },
-          h("button", { className: "dga-btn", onClick: resetGameCache }, "重置游戏祈愿缓存"),
+          h("button", { className: "dga-btn", onClick: resetGameCache }, "清理游戏缓存（仅链接过期时用）"),
           resetNote ? h("span", { className: "dga-hint", style: { margin: 0 } }, resetNote) : null),
         h("details", {
           className: "dga-guide dga-guideInner",

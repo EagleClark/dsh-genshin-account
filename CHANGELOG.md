@@ -4,6 +4,10 @@
 
 ## 0.83.x
 
+### 0.83.4
+- 修复祈愿同步「文件在更新、记录不增加」：某个池子扫到已知记录后不再提前结束全部池子的扫描，重置缓存按钮也无需再依赖
+- 新增 test/smoke-gacha-sync.mjs 复现并锁定该 bug
+
 ### 0.83.3
 - 修复刷新后 `genshin_account_overview` 工具输出含 undefined 被拒（not lossless JSON）的问题
 
