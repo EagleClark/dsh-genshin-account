@@ -991,6 +991,14 @@
     "rarity": 5,
     "alias": "vesna"
   },
+  "10000147": {
+    "name": "达妮卡",
+    "en": "Danica",
+    "element": "electro",
+    "weapon": "claymore",
+    "rarity": 5,
+    "alias": "danica"
+  },
   "10000148": {
     "name": "阿罗夏",
     "en": "Alyosha",
@@ -998,6 +1006,14 @@
     "weapon": "polearm",
     "rarity": 4,
     "alias": "alyosha"
+  },
+  "10000149": {
+    "name": "安娜丝塔夏",
+    "en": "Anastasya",
+    "element": "cryo",
+    "weapon": "bow",
+    "rarity": 5,
+    "alias": "anastasya"
   },
   "10000150": {
     "name": "奥黛塔",

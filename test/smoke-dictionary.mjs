@@ -39,6 +39,18 @@ check('字典没有重复名字', names.size === Object.keys(characters).length,
 const dictSource = readFileSync(join(root, 'lib', 'dict.js'), 'utf8')
 check('weapon-details.json 按需加载', !/const weaponDetails = load/.test(dictSource) && dictSource.includes('let weaponDetails = null') && dictSource.includes('if (!weaponDetails) weaponDetails = load'), 'weapon details still eager')
 
+// 7.3 适配与数据完整性
+const weapons = load('weapons.json')
+const weaponDetails = load('weapon-details.json')
+const skillOrders = load('skill-orders.json')
+const aliases = load('aliases.json')
+check('7.3 角色已收录', characters['10000147'] && characters['10000147'].name === '达妮卡' && characters['10000147'].element === 'electro' && characters['10000147'].weapon === 'claymore' && characters['10000149'] && characters['10000149'].name === '安娜丝塔夏' && characters['10000149'].element === 'cryo' && characters['10000149'].weapon === 'bow', JSON.stringify([characters['10000147'], characters['10000149']]))
+check('7.3 武器已收录', ['12438', '12517', '14525', '15517'].every((id) => weapons[id] && weapons[id].name), JSON.stringify(['12438', '12517', '14525', '15517'].map((id) => weapons[id] && weapons[id].name)))
+check('每把武器都有详情', Object.keys(weapons).every((id) => weaponDetails[id]), Object.keys(weapons).filter((id) => !weaponDetails[id]).join(', '))
+check('每个角色都有标签与权重', names.size > 0 && [...names].every((name) => tags[name] && weights[name]), [...names].filter((name) => !tags[name] || !weights[name]).join(', '))
+check('7.3 角色有技能顺序', Boolean(skillOrders['10000147']) && Boolean(skillOrders['10000149']), JSON.stringify([skillOrders['10000147'], skillOrders['10000149']]))
+check('7.3 角色与武器有英文别名', Boolean(aliases.characters.anastasya) && Boolean(aliases.characters.danica) && Boolean(aliases.weapons.silverdawn) && Boolean(aliases.weapons.torrentsofspring) && Boolean(aliases.weapons.blazinglionfang) && Boolean(aliases.weapons.starsealededict))
+
 if (fails.length) {
   console.error('FAILED:\n - ' + fails.join('\n - '))
   process.exitCode = 1
