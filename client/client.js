@@ -780,7 +780,11 @@ window.__ModuleLoader__.load({ id: "dsh-genshin-account", factory: (require) => 
         h("button", { className: "dga-btn", onClick: props.onRefresh }, "重新同步（读展柜）")),
       props.state && props.state.note && /数据源 cache|展柜读取失败|展柜读取跳过/.test(props.state.note)
         ? h("p", { className: "dga-hint", style: { color: "var(--dga-gold)" } },
-            "展柜这次没刷新成功，正在用上次的缓存数据（已自动尝试 Enka 与 MicroGG 两个源）。稍后可以再点一次。")
+            "展柜这次没刷新成功，正在用上次的缓存数据（已自动尝试 Enka 与 MicroGG 两个源）。稍后可以再点一次。",
+            (function () {
+              var m = String(props.state.note).match(/本次读取失败：([^）]+)/);
+              return m ? " 原因：" + m[1].slice(0, 120) : "";
+            })())
         : null,
       props.verifyStatus ? h("p", { className: "dga-hint" }, props.verifyStatus) : null);
 

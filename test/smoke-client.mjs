@@ -494,6 +494,7 @@ check('ai strategy entry is hidden for now', clientSource.includes('var AI_PLAN_
 check('planner can pick a model and run ai plan', clientSource.includes('开始推演') && clientSource.includes('/gacha/models') && clientSource.includes('/gacha/ai-plan'), 'ai plan trigger missing')
 check('stale pity override is flagged', clientSource.includes('stalePityState') && clientSource.includes('账号数据已更新'), 'stale hint missing')
 check('double-first is tracked per pack', clientSource.includes('doublePacksState') && clientSource.includes('toggleDoublePack'), 'per-pack double missing')
+check('stale showcase warning shows failure reason', clientSource.includes('本次读取失败：'), 'reason not shown')
 check('settings warns when showcase is stale cache', clientSource.includes('展柜这次没刷新成功'), 'cache warning missing')
 check('lost chip says 小保底歪', clientSource.includes('"小保底歪"') && !clientSource.includes('title: "角色 / 武器活动祈愿里出到常驻，通常就是小保底歪了"'), 'lost label')
 check('gems shown as converted pulls', clientSource.includes('≈ " + Math.floor(currentGems / 160) + " 抽"'), 'gems hint missing')
