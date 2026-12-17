@@ -2344,7 +2344,7 @@ function GachaTab(props) {
         : fallback.steps;
       return {
         fates: Math.max(0, Math.min(9999, Math.floor(Number(plan.fates) || 0))),
-        weaponFate: Math.max(0, Math.min(2, Math.floor(Number(plan.weaponFate) || 0))),
+        weaponFate: Math.max(0, Math.min(1, Math.floor(Number(plan.weaponFate) || 0))),
         steps: steps,
       };
     });
@@ -2569,10 +2569,8 @@ function GachaTab(props) {
           : null),
       h("p", { className: "dga-hint", style: { marginTop: 0 } },
         "按优先级往下排：先保住上面的目标，再考虑下面的。当前垫抽与大小保底会自动带入，也可以手动改，点「重置为真实数据」还原。"),
-      planInput.steps.some(function (step) { return step.pool === "weapon"; })
-        ? h("p", { className: "dga-hint" },
-            "武器池按定轨算：命定值 0/1/2；出到的五星如果不是目标就 +1，满 2 之后下一把必是目标。")
-        : null,
+      h("p", { className: "dga-hint" },
+        "概率口径：角色小保底含「捕获明光」，按官方综合 55% 计（不模拟连歪计数细节；歪了下次必出 UP）；武器池 75/25，定轨命定值 0/1——出了非目标武器命定值 +1，下一颗五星必为目标。"),
       h("div", { className: "dga-planRow dga-pityRow" },
         h("span", { className: "dga-inlineLabel dga-inlineLabelStrong" }, "已垫"),
         h("span", { className: "dga-inlineLabel" }, "角色池"),
@@ -2648,7 +2646,7 @@ function GachaTab(props) {
           "aria-label": "武器池定轨命定值",
           value: planInput.weaponFate,
           onChange: function (event) { patchPlan({ weaponFate: Number(event.target.value) }); },
-        }, [0, 1, 2].map(function (n) { return h("option", { key: n, value: n }, n + " 次"); })),
+        }, [0, 1].map(function (n) { return h("option", { key: n, value: n }, n + " 次"); })),
         h("label", { className: "dga-label" }, "已有原石"),
         h("input", {
           className: "dga-input dga-inputSm",
@@ -3017,12 +3015,12 @@ function GachaTab(props) {
           var nextBig = bucket.guarantee && bucket.guarantee.next === "big";
           var nextChip = nextBig
             ? (weaponPool ? "下次 75/25 保底 · 必为 UP 之一" : "下次大保底 · 必出 UP")
-            : "下次小保底 · UP " + (weaponPool ? 75 : 50) + "%";
+            : "下次小保底 · UP " + (weaponPool ? 75 : 55) + "%";
           var nextTitle = nextBig
             ? (weaponPool
                 ? "上一颗五星是常驻武器，所以这颗必为两把 UP 武器之一；不一定是定轨目标（定轨记录里没有）"
                 : "上一颗五星小保底歪了，这一颗必出当期 UP")
-            : (weaponPool ? "下一颗五星有 75% 是两把 UP 武器之一，25% 是常驻武器" : "下一颗五星有 50% 是当期 UP 角色，50% 是常驻角色");
+            : (weaponPool ? "下一颗五星有 75% 是两把 UP 武器之一，25% 是常驻武器" : "下一颗五星有 55% 是当期 UP 角色（含捕获明光的综合概率），45% 是常驻角色");
           return h("div", { className: "dga-pityNow", key: bucket.type },
             h("div", { style: { flex: 1, minWidth: 0 } },
               h("div", { style: { fontSize: 12.5, fontWeight: 600, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" } },
@@ -3064,7 +3062,7 @@ function GachaTab(props) {
               }).join("；"))
           : null,
         h("p", { className: "dga-hint" },
-          "「已垫」= 这个池子自上一个五星之后又抽了多少次。角色 / 常驻 / 新手 / 集录池：74 抽起进入软保底，90 抽硬保底；武器活动祈愿：63 抽起进入软保底，80 抽硬保底。角色池五星有 50% 是当期 UP，小保底歪了下一颗必出当期 UP，叫「大保底」；武器池是 75/25（75% 为两把 UP 之一），歪了常驻下一颗必为 UP 之一，叫「75/25 保底」，不等于定轨目标。定轨的命定值需要在推演页手动填。")),
+          "「已垫」= 这个池子自上一个五星之后又抽了多少次。角色 / 常驻 / 新手 / 集录池：74 抽起进入软保底，90 抽硬保底；武器活动祈愿：63 抽起进入软保底，80 抽硬保底。角色池小保底含「捕获明光」，按官方综合 55% 为当期 UP（歪了下一颗必出当期 UP，叫「大保底」）；武器池是 75/25（75% 为两把 UP 之一），歪了常驻下一颗必为 UP 之一，叫「75/25 保底」，不等于定轨目标。定轨命定值现在是 0/1（出了非目标就 +1，下一颗五星必为目标），需要在推演页手动填。")),
 
       planCard,
 
