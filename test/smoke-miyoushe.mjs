@@ -64,6 +64,22 @@ check('player nickname', snapshot.player.nickname === '测试旅行者', snapsho
 check('player level', snapshot.player.level === 58, String(snapshot.player.level))
 check('region kept', snapshot.player.region === '天空岛', snapshot.player.region)
 
+// 记录接口带 icon 字段：角色头像 / 武器 / 圣遗物图标与单件名都要传下去
+const detailsWithIcons = JSON.parse(JSON.stringify(details))
+{
+  const data = detailsWithIcons.data || detailsWithIcons
+  const item = (data.list || data.avatars || [])[0]
+  const base = item.base || item
+  base.icon = 'https://example.test/avatar.png'
+  if (item.weapon) item.weapon.icon = 'https://example.test/weapon.png'
+  const relic = (item.relics || item.artifacts || [])[0]
+  if (relic) { relic.icon = 'https://example.test/relic.png'; relic.name = '测试单件' }
+}
+const iconicSnapshot = buildFromResponses({ index, details: detailsWithIcons, uid: '200000001' })
+const iconicHutao = getCharacter(iconicSnapshot, '胡桃')
+check('record API icons', iconicHutao.icon === 'https://example.test/avatar.png' && iconicHutao.equippedWeapon && iconicHutao.equippedWeapon.icon === 'https://example.test/weapon.png' && iconicHutao.artifacts[0] && iconicHutao.artifacts[0].icon === 'https://example.test/relic.png', JSON.stringify({ icon: iconicHutao.icon, weapon: iconicHutao.equippedWeapon && iconicHutao.equippedWeapon.icon, relic: iconicHutao.artifacts[0] && iconicHutao.artifacts[0].icon }))
+check('record artifact piece name', iconicHutao.artifacts[0] && iconicHutao.artifacts[0].pieceName === '测试单件', iconicHutao.artifacts[0] && iconicHutao.artifacts[0].pieceName)
+
 const hutao = getCharacter(snapshot, '胡桃')
 check('hutao found', !hutao.error && hutao.name === '胡桃', hutao.error || hutao.name)
 check('hutao element from base', hutao.element === 'pyro', hutao.element)
